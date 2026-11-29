@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { usePlan } from '../lib/usePlan'
@@ -15,6 +15,7 @@ export function PricingPage() {
   const { user, logout, orgName } = useAuth()
   const { plan: currentPlan, orgId } = usePlan()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
@@ -22,6 +23,7 @@ export function PricingPage() {
 
   const planOrder = ['free', 'starter', 'pro', 'enterprise']
   const currentIndex = planOrder.indexOf(currentPlan)
+  const showWatermarkUpgrade = searchParams.get('reason') === 'watermark'
 
   // Fetch subscription details on load for paid plans
   useEffect(() => {
@@ -146,6 +148,12 @@ export function PricingPage() {
         {successMsg && (
           <div style={{ background: '#e8f5e9', border: '1px solid #a5d6a7', borderRadius: 8, padding: '10px 16px', marginBottom: 24, color: '#2a7a2a', fontSize: 13 }}>
             ✓ {successMsg}
+          </div>
+        )}
+        {showWatermarkUpgrade && (
+          <div className="pricing-upgrade-note">
+            <strong>{t('pricing.watermarkTitle')}</strong>
+            <span>{t('pricing.watermarkBody')}</span>
           </div>
         )}
 

@@ -148,7 +148,7 @@ const es = {
     downloading: 'Preparando descarga...',
     downloadError: 'No se pudo descargar el PDF',
     downloadPdf: '⬇ Descargar PDF',
-    limitBanner: 'Usaste los 10 documentos gratis del plan Free. Los nuevos PDF llevan marca de agua DRAFT: suscríbete a Pro para quitarla.',
+    limitBanner: 'Usaste los 10 documentos gratis del plan Free. Los nuevos PDF llevan marca de agua DRAFT: actualiza a Starter o Pro para quitarla.',
     upgradeNow: 'Actualizar a Starter →',
     editFields: 'Editar campos',
     copies: 'Copias',
@@ -219,6 +219,8 @@ const es = {
     upgrade: 'Actualizar a',
     trial: 'Cancela cuando quieras · Pagos procesados por',
     opening: 'Abriendo checkout...',
+    watermarkTitle: 'Quita la marca de agua DRAFT',
+    watermarkBody: 'Starter y Pro eliminan la marca de agua de cada PDF nuevo después del checkout. Tus documentos guardados siguen disponibles.',
   },
 
   // Settings
