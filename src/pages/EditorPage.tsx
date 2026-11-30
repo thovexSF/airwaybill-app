@@ -26,6 +26,7 @@ import { supabase } from '../lib/supabase'
 import { isPartnerHost } from '../lib/partnerHost'
 import { LangSwitcher } from '../components/LangSwitcher'
 import { DraftToggle } from '../components/DraftToggle'
+import { WatermarkUpgradePrompt } from '../components/WatermarkUpgradePrompt'
 import { usePostHog } from '@posthog/react'
 
 
@@ -433,10 +434,7 @@ export function EditorPage() {
 
       {/* Free plan limit banner */}
       {atLimit && (
-        <div style={{ background: '#fff3cd', borderBottom: '1px solid #ffc107', padding: '8px 20px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>{t('editor.limitBanner')}</span>
-          <Link to="/pricing" style={{ fontWeight: 700, color: 'var(--red)', textDecoration: 'none' }}>{t('editor.upgradeNow')}</Link>
-        </div>
+        <WatermarkUpgradePrompt source="awb_editor_limit" docType={data.docType ?? 'awb'} />
       )}
 
       <div className={`main ${overlayMode ? 'main-single' : ''}`}>
@@ -470,6 +468,7 @@ export function EditorPage() {
           onClose={() => setCopiesOpen(false)}
           authorize={authorizeCopies}
           fileName={`${isHawb ? 'HAWB' : 'AWB'}_${awbFull}`}
+          watermarkUpgradePrompt={atLimit ? <WatermarkUpgradePrompt source="awb_copies_dialog" docType={data.docType ?? 'awb'} compact /> : null}
         />
         <FwbPreviewDialog
           open={fwbOpen}

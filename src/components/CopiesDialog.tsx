@@ -21,6 +21,7 @@ export function CopiesDialog({
   authorize,
   fileName,
   allowDownload = true,
+  watermarkUpgradePrompt,
 }: {
   open: boolean
   data: AWBData
@@ -29,6 +30,7 @@ export function CopiesDialog({
   fileName: string
   /** The public demo previews and prints the copies but does not hand out files. */
   allowDownload?: boolean
+  watermarkUpgradePrompt?: React.ReactNode
 }) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<string[]>(DEFAULT_COPIES)
@@ -223,6 +225,7 @@ export function CopiesDialog({
               ))}
             </div>
             <p className="copies-hint">{t('copies.hint')}</p>
+            {sides !== 'conditions' && watermarkUpgradePrompt}
             {error && <p className="copies-error">{error}</p>}
           </div>
 
