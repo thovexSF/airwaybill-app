@@ -281,7 +281,9 @@ function awbPrefix3(data: AWBData): string {
 }
 
 /** The footer label's centre and the baselines of its two rows, in pt, measured on the printed sheet. */
-const LABEL_CENTRE_X = 416.5
+// Con la regla de «Total Collect Charges» de vuelta en x≈360, el rótulo más largo
+// («(for Issuing Carrier)», 113 pt) necesita este centro para no tocarla.
+const LABEL_CENTRE_X = 418.5
 const LABEL_BASELINES = [762.4, 771.4]
 const LABEL_SIZE = 9
 /** Courier Prime's ascent: the distance from a line's top edge down to its baseline. */

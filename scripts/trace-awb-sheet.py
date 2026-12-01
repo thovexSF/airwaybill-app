@@ -10,8 +10,8 @@ interpolación lineal sobre el antialiasing del PNG (marching squares, solo PIL)
 (b) los rectángulos de color de las zonas sombreadas. La tinta y el sombreado se
 pintan con los colores de cada copia (awbCopyTheme), así que basta una sola hoja.
 
-El rótulo rojo "Original N (for …)" del pie varía por copia y no se traza: se
-excluye aquí y AWBDocument lo imprime como texto.
+El rótulo rojo "Original N (for …)" del pie varía por copia y no se traza: en su
+zona se descartan los píxeles rojos y AWBDocument lo imprime como texto.
 """
 import sys
 from pathlib import Path
@@ -34,6 +34,7 @@ def main() -> None:
     im = Image.open(SRC).convert('RGB')
     w, h = im.size
     sx, sy = PAGE_W / w, PAGE_H / h
+    r = im.split()[0].tobytes()
     g = im.split()[1].tobytes()
 
     lx0, ly0, lx1, ly1 = (int(LABEL_BOX[0] / sx), int(LABEL_BOX[1] / sy), w, h)
@@ -41,7 +42,10 @@ def main() -> None:
     def cov(x: int, y: int) -> float:
         if x < 0 or y < 0 or x >= w or y >= h:
             return 0.0
-        if x >= lx0 and y >= ly0:
+        # En la zona del rótulo solo se descarta el texto rojo. Antes se borraba
+        # el rectángulo entero y con él la regla vertical y el borde inferior de
+        # «Total Collect Charges», que caen dentro (x 340-360 pt).
+        if x >= lx0 and y >= ly0 and g[y * w + x] <= r[y * w + x] + 2:
             return 0.0
         v = (255 - g[y * w + x]) / (255 - INK_G)
         return 1.0 if v > 1 else (0.0 if v < 0 else v)
