@@ -5,6 +5,7 @@ import { Document, Page } from 'react-pdf'
 import { AWBData } from '../types/awb'
 import { AWBCopiesDocument, AwbCopySides } from '../pdf/AWBDocument'
 import { AWB_COPIES, DEFAULT_COPIES } from '../pdf/awbCopyTheme'
+import { withActualSizePrinting } from '../lib/pdfPrintScaling'
 
 /**
  * Picks which of the eight IATA copies to issue, previews them and sends them
@@ -110,7 +111,7 @@ export function CopiesDialog({
 
   /** Renders the current selection once, for whatever the caller does next. */
   async function currentBlob(): Promise<Blob> {
-    return blob ?? pdf(<AWBCopiesDocument data={data} copies={copies} sides={sides} />).toBlob()
+    return withActualSizePrinting(blob ?? await pdf(<AWBCopiesDocument data={data} copies={copies} sides={sides} />).toBlob())
   }
 
   // The contract alone carries none of the waybill's data, so it costs no quota.

@@ -32,8 +32,16 @@ export const LEADING = 9
  */
 const BASELINE_DY = 0.5
 
+/**
+ * The blank sheet keeps the stub margin of printed IATA stock: 57pt of white on
+ * the left against 21pt on the right. Every value and the sheet itself move
+ * this far left so the form sits centred, about 39pt either side. The schema
+ * in awbFieldPositions.ts stays as measured on the sheet (b2b shares it).
+ */
+export const FORM_SHIFT_X = 18
+
 const px = (p: FieldPosition) => ({
-  x: (p.left / 100) * PAGE_WIDTH,
+  x: (p.left / 100) * PAGE_WIDTH - FORM_SHIFT_X,
   y: (p.top / 100) * PAGE_HEIGHT + BASELINE_DY,
   width: (p.width / 100) * PAGE_WIDTH,
   height: (p.height / 100) * PAGE_HEIGHT,
@@ -129,8 +137,8 @@ const STATIC: FieldDef[] = [
   field(P.to3, 'routeTo3', { label: 'to' }),
   field(P.by3, 'routeBy3', { label: 'by' }),
   field(P.destination, 'airportOfDestination', { label: 'Airport of destination' }),
-  field(FLIGHT_CELL(P.flightDate), 'flightNumber', { fontSize: FLIGHT_SIZE, label: 'Requested flight/date' }),
-  field(FLIGHT_CELL(P.flightDate2), 'flightDate', { fontSize: FLIGHT_SIZE, label: 'Requested flight/date' }),
+  field(FLIGHT_CELL(P.flightDate), 'flightNumber', { fontSize: FLIGHT_SIZE, align: 'center', label: 'Requested flight/date' }),
+  field(FLIGHT_CELL(P.flightDate2), 'flightDate', { fontSize: FLIGHT_SIZE, align: 'center', label: 'Requested flight/date' }),
 
   field(P.currency, 'currency', { label: 'Currency' }),
   field(P.wtValPpd, 'wtValPPD', { align: 'center', label: 'WT/VAL PPD' }),

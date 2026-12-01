@@ -3,7 +3,7 @@ import { formatCharge, CHARGE_KEYS } from '../lib/awbCharges'
 import { Document, Page, View, Text, Image, Font, StyleSheet, Svg, Path, Rect } from '@react-pdf/renderer'
 import { AWBData } from '../types/awb'
 import {
-  PAGE_WIDTH, PAGE_HEIGHT, DATA_SIZE, LEADING,
+  PAGE_WIDTH, PAGE_HEIGHT, DATA_SIZE, LEADING, FORM_SHIFT_X,
   FieldDef, getFieldDefs,
 } from './awbLayout'
 import { awbCopyTheme } from './awbCopyTheme'
@@ -43,6 +43,8 @@ const SHEET_HEIGHT = PAGE_HEIGHT - 0.5
 
 const styles = StyleSheet.create({
   page: { fontFamily: 'AwbCourier', fontSize: DATA_SIZE, position: 'relative' },
+  // The sheet's drawing, logo and stamp, moved with the values (FORM_SHIFT_X).
+  form: { position: 'absolute', top: 0, left: -FORM_SHIFT_X, width: PAGE_WIDTH, height: SHEET_HEIGHT },
   sheet: { position: 'absolute', top: 0, left: 0, width: PAGE_WIDTH, height: SHEET_HEIGHT },
   logo: { position: 'absolute', top: '4.15%', left: '71.2%', width: '17.6%', height: '3.6%', objectFit: 'contain' },
   field: { position: 'absolute' },
@@ -358,12 +360,13 @@ function AWBFacePage({ data, hideValues, copyKey }: { data: AWBData; hideValues?
 
   return (
     <Page size={[PAGE_WIDTH, PAGE_HEIGHT]} style={styles.page}>
-      <AwbSheet ink={theme.ink} wash={theme.wash} label={theme.label} footer={theme.footer} hawb={isHawb} />
-      {logo ? <Image src={logo} style={styles.logo} /> : null}
+      <View style={styles.form}>
+        <AwbSheet ink={theme.ink} wash={theme.wash} label={theme.label} footer={theme.footer} hawb={isHawb} />
+        {logo ? <Image src={logo} style={styles.logo} /> : null}
+        <Text style={[styles.stamp, { color: theme.ink }]}>GENERATED WITH AIRWAYBILL.APP</Text>
+      </View>
 
       {data.isDraft && <Text style={[styles.watermark, { color: theme.ink }]}>DRAFT</Text>}
-
-      <Text style={[styles.stamp, { color: theme.ink }]}>GENERATED WITH AIRWAYBILL.APP</Text>
 
       {fieldDefs.map((def, i) => {
         // The overlay covers only what the user types, so the derived values —
@@ -464,6 +467,7 @@ export type AwbCopySides = 'both' | 'face' | 'conditions'
  * selected copy, so a stack printed face-only can be turned over and fed back.
  */
 export function AWBCopiesDocument({ data, copies, sides = 'both' }: { data: AWBData; copies: string[]; sides?: AwbCopySides }) {
+  ensureAwbFonts()
   return (
     <Document>
       {copies.map((key) => (
