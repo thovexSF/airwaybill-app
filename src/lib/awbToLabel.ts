@@ -1,5 +1,6 @@
 import { AWBData } from '../types/awb'
 import { LabelData, defaultLabelData } from '../types/label'
+import { awbSerial8 } from './awbCheckDigit'
 
 /** Prefill an air cargo label from the open MAWB; the user edits from there. */
 export function awbToLabel(awb: AWBData): LabelData {
@@ -11,7 +12,7 @@ export function awbToLabel(awb: AWBData): LabelData {
     ...defaultLabelData,
     airline: awb.carrierName || '',
     awbPrefix: awb.awbPrefix || '',
-    awbSerial: awb.awbSerial || '',
+    awbSerial: awbSerial8(awb.awbSerial || ''),
     departure: awb.awbAirportCode || awb.airportOfDeparture || '',
     destination: awb.airportOfDestination || '',
     agent: awb.agentNameAndCity || '',

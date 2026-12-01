@@ -8,6 +8,7 @@ import {
 } from './awbLayout'
 import { awbCopyTheme } from './awbCopyTheme'
 import { airlineLogoSrc } from '../lib/airlines'
+import { awbSerial8 } from '../lib/awbCheckDigit'
 import { publicAsset } from '../lib/partnerHost'
 import { SHEET_INK_PATH, SHEET_WASH } from './awbSheet'
 import {
@@ -96,15 +97,19 @@ function wrapLines(value: string, def: FieldDef, fontSize: number): string[] {
   return out
 }
 
-/** Smallest a name/address block is set before it starts dropping lines. */
-// 8.3pt is as far as a block shrinks: enough for a sixth line in the shipper or consignee
-// box, still comfortable to read. Anything longer is clipped and flagged in the editor.
+/** Smallest a one-line cell is set before it is cut. */
 const MIN_FIT_SIZE = 8.3
+/**
+ * Smallest a name/address block is set before it starts dropping lines. A shipper
+ * or consignee with a phone and an email runs to seven or eight lines, and losing
+ * the last of them is worse than printing small: 5pt holds ten lines, still legible.
+ */
+const MIN_BLOCK_SIZE = 5
 
 /**
  * A multiline block that runs past its box is set a size down, leading and
  * all, until it fits — an address that loses its last line (a phone, an email)
- * is worse than one typed a little smaller. Past MIN_FIT_SIZE it clips.
+ * is worse than one typed a little smaller. Past MIN_BLOCK_SIZE it clips.
  */
 function fittedLines(value: string, def: FieldDef): { lines: string[]; fontSize: number; leading: number } {
   const maxLines = Math.max(1, Math.round(def.height / LEADING))
@@ -124,12 +129,13 @@ function fittedLines(value: string, def: FieldDef): { lines: string[]; fontSize:
   const fitsWhole = Math.max(1, Math.floor((def.height + 1) / LEADING))
   if (lines.length <= fitsWhole) return { lines, fontSize: def.fontSize, leading: LEADING }
 
-  for (let size = def.fontSize - 0.25; ; size = Math.max(MIN_FIT_SIZE, size - 0.25)) {
+  for (let size = def.fontSize - 0.25; ; size = Math.max(MIN_BLOCK_SIZE, size - 0.25)) {
     const leading = LEADING * (size / def.fontSize)
-    // Shrunk blocks fit whole lines strictly: the box is already full to its rule.
-    const fit = Math.max(1, Math.floor((def.height + 1) / leading))
+    // Shrunk blocks fit whole lines strictly: the box is already full to its rule, and the
+    // last line needs a full em below its top for the descenders of "g" and "p" in an email.
+    const fit = Math.max(1, Math.floor((def.height + 1 - size) / leading) + 1)
     const wrapped = wrapLines(value, def, size)
-    if (wrapped.length <= fit || size === MIN_FIT_SIZE) return { lines: wrapped.slice(0, fit), fontSize: size, leading }
+    if (wrapped.length <= fit || size === MIN_BLOCK_SIZE) return { lines: wrapped.slice(0, fit), fontSize: size, leading }
   }
 }
 
@@ -263,7 +269,7 @@ interface AwbLeft { single: string; prefix: string; airport: string; serial: str
 function awbLeftParts(data: AWBData, isHawb: boolean): AwbLeft {
   if (isHawb) return { single: data.hawbNumber || '', prefix: '', airport: '', serial: '' }
   const prefix = awbPrefix3(data)
-  const serial = data.awbSerial?.trim() ?? ''
+  const serial = awbSerial8(data.awbSerial ?? '')
   const origin = (data.awbAirportCode || data.airportOfDeparture || '').toUpperCase().match(/\b([A-Z]{3})\b/)?.[1] ?? ''
   return { single: '', prefix, airport: origin, serial }
 }
@@ -341,7 +347,7 @@ function AWBFacePage({ data, hideValues, copyKey }: { data: AWBData; hideValues?
   const isHawb = data.docType === 'hawb'
   const awbFull = isHawb
     ? (data.hawbNumber || '')
-    : (data.awbPrefix && data.awbSerial ? `${awbPrefix3(data)}-${data.awbSerial}` : '')
+    : (data.awbPrefix && data.awbSerial ? `${awbPrefix3(data)}-${awbSerial8(data.awbSerial)}` : '')
   const awbLeft = awbLeftParts(data, isHawb)
 
   const theme = awbCopyTheme(copyKey ?? data.copyNumber)

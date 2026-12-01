@@ -20,6 +20,7 @@ import { useAuth } from '../auth/AuthContext'
 import { saveAWB, getAWB } from '../lib/awbService'
 import { saveDocument } from '../lib/documentService'
 import { awbToLabel } from '../lib/awbToLabel'
+import { awbSerial8 } from '../lib/awbCheckDigit'
 import { usePlan } from '../lib/usePlan'
 import { recordPdfDownload } from '../lib/pdfQuota'
 import { supabase } from '../lib/supabase'
@@ -350,7 +351,7 @@ export function EditorPage() {
   const isHawb = data.docType === 'hawb'
   const awbFull = isHawb
     ? (data.hawbNumber || 'HAWB')
-    : (data.awbPrefix && data.awbSerial ? `${data.awbPrefix}-${data.awbSerial}` : 'AWB')
+    : (data.awbPrefix && data.awbSerial ? `${data.awbPrefix}-${awbSerial8(data.awbSerial)}` : 'AWB')
   const hawbBlocked = false
 
   return (

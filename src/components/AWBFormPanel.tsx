@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { AWBData, RateItem, OtherCharge } from '../types/awb'
-import { validateAWBSerial, computeCheckDigit, splitAwbSerial } from '../lib/awbCheckDigit'
+import { validateAWBSerial, computeCheckDigit, splitAwbSerial, awbSerial8 } from '../lib/awbCheckDigit'
 import { applyAutoCalc } from '../lib/rateVolume'
 import { recalculateCharges } from '../lib/recalculateCharges'
 import { RateItemDialog } from './RateItemDialog'
@@ -129,6 +129,10 @@ export function AWBFormPanel({ data, onChange, lockDraftWatermark }: Props) {
                 onChange={(e) => {
                   const { prefix, serial } = splitAwbSerial(e.target.value)
                   commit({ ...data, awbSerial: serial, ...(prefix ? { awbPrefix: prefix } : {}) })
+                }}
+                onBlur={() => {
+                  const serial = awbSerial8(data.awbSerial)
+                  if (serial !== data.awbSerial) commit({ ...data, awbSerial: serial })
                 }}
                 placeholder="12345675"
                 style={{ borderColor: data.awbSerial.length === 8 ? (validateAWBSerial(data.awbSerial) ? '#2a7a2a' : '#c00') : undefined }}

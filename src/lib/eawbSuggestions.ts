@@ -2,7 +2,7 @@ import type { AWBData } from '../types/awb'
 import { awbDataToFwbInput } from './awbToFwb'
 import { destinationOf, originOf, parseFlights, validateAwbCheckDigitFwb } from './fwbCargoImp'
 import { parseAgentCode, parseParty } from './fwbParties'
-import { splitAwbSerial } from './awbCheckDigit'
+import { awbSerial8 } from './awbCheckDigit'
 import { awbFieldFit } from '../pdf/AWBDocument'
 
 const BOX_NAME: Record<string, string> = {
@@ -43,7 +43,7 @@ export function eawbSuggestions(data: AWBData): AwbSuggestion[] {
   const input = awbDataToFwbInput(data)
 
   const prefix = String(data.awbPrefix ?? '').replace(/\D/g, '')
-  const serial = data.awbSerial ? splitAwbSerial(data.awbSerial).serial : ''
+  const serial = data.awbSerial ? awbSerial8(data.awbSerial) : ''
   if (prefix.length === 3 && serial.length === 8 && !validateAwbCheckDigitFwb(`${prefix}-${serial}`)) {
     out.push({ level: 'error', field: 'Número AWB', message: `El dígito verificador de ${prefix}-${serial} no cuadra: revisa el número.` })
   }
