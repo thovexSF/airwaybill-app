@@ -306,6 +306,17 @@ const es = {
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
   },
+  dgdPrint: {
+    print: 'Imprimir',
+    sheet: 'Declaración (impresora normal)',
+    sheetHint: 'Abre el diálogo de impresión. Usa una impresora a color: el borde achurado debe ir en rojo.',
+    label: 'Etiquetas 10×15 (Label)',
+    labelHint: 'Edita las etiquetas, elige cuáles imprimir y agrega OVERPACK.',
+    dotMatrix: 'Matriz de punto (formulario preimpreso)',
+    dotMatrixHint: 'Descarga el Excel. Imprímelo al 100% y sin márgenes.',
+    error: 'No se pudo imprimir la declaración.',
+    blocked: 'El navegador bloqueó la ventana de impresión. Descarga el PDF e imprímelo desde ahí.',
+  },
   eawbPromo: {
     pill: 'Emite eAWB, sin papel',
     title: 'Emite eAWB, sin papel.',

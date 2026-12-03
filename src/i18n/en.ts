@@ -306,6 +306,17 @@ const en = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
   },
+  dgdPrint: {
+    print: 'Print',
+    sheet: 'Declaration (regular printer)',
+    sheetHint: 'Opens the print dialog. Use a colour printer: the hatching must be red.',
+    label: 'Labels 10×15',
+    labelHint: 'Edit the labels, choose which to print, and add OVERPACK.',
+    dotMatrix: 'Dot matrix (preprinted form)',
+    dotMatrixHint: 'Downloads the Excel. Print it at 100% with zero margins.',
+    error: 'The declaration could not be printed.',
+    blocked: 'The browser blocked the print window. Download the PDF and print it from there.',
+  },
   eawbPromo: {
     pill: 'Go paperless with eAWB',
     title: 'Go paperless with eAWB.',

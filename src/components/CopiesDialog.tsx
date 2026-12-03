@@ -6,6 +6,7 @@ import { AWBData } from '../types/awb'
 import { AWBCopiesDocument, AwbCopySides } from '../pdf/AWBDocument'
 import { AWB_COPIES, DEFAULT_COPIES } from '../pdf/awbCopyTheme'
 import { withActualSizePrinting } from '../lib/pdfPrintScaling'
+import { printPdfBlob } from '../lib/printPdf'
 
 /**
  * Picks which of the eight IATA copies to issue, previews them and sends them
@@ -110,8 +111,8 @@ export function CopiesDialog({
   }
 
   /** Renders the current selection once, for whatever the caller does next. */
-  async function currentBlob(): Promise<Blob> {
-    return withActualSizePrinting(blob ?? await pdf(<AWBCopiesDocument data={data} copies={copies} sides={sides} />).toBlob())
+  async function renderBlob(): Promise<Blob> {
+    return blob ?? pdf(<AWBCopiesDocument data={data} copies={copies} sides={sides} />).toBlob()
   }
 
   // The contract alone carries none of the waybill's data, so it costs no quota.
@@ -120,7 +121,7 @@ export function CopiesDialog({
   async function handleDownload() {
     if (!copies.length) return
     if (needsAuthorize() && !(await authorize!())) return
-    const url = URL.createObjectURL(await currentBlob())
+    const url = URL.createObjectURL(await withActualSizePrinting(await renderBlob()))
     const link = document.createElement('a')
     link.href = url
     link.download = sides === 'conditions' ? `${fileName}_contract.pdf` : `${fileName}_copies.pdf`
@@ -134,61 +135,13 @@ export function CopiesDialog({
     if (!copies.length || printingRef.current) return
     printingRef.current = true
     if (needsAuthorize() && !(await authorize!())) { printingRef.current = false; return }
-    let url: string
     try {
-      url = URL.createObjectURL(await currentBlob())
+      if (!(await printPdfBlob(await renderBlob()))) setError(t('copies.popupBlocked'))
     } catch {
-      printingRef.current = false
       setError(t('copies.error'))
-      return
-    }
-    // A new tab never reaches print(): Chrome's PDF viewer doesn't fire `load`
-    // and ignores print() from the opener, so the user is left on the file.
-    // An iframe in this page loads as a document we can print.
-    const iframe = document.createElement('iframe')
-    iframe.setAttribute('aria-hidden', 'true')
-    iframe.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none'
-    iframe.src = url
-    document.body.appendChild(iframe)
-
-    let cleaned = false
-    const cleanup = () => {
-      if (cleaned) return
-      cleaned = true
+    } finally {
       printingRef.current = false
-      iframe.remove()
-      URL.revokeObjectURL(url)
     }
-
-    const printFrame = () => {
-      const win = iframe.contentWindow
-      if (!win) { cleanup(); setError(t('copies.popupBlocked')); return }
-      try {
-        win.focus()
-        win.print()
-      } catch {
-        iframe.remove()
-        const w = window.open(url, '_blank')
-        if (!w) { cleanup(); setError(t('copies.popupBlocked')); return }
-        const kick = () => { try { w.focus(); w.print() } catch { /* the tab stays so they can print from the viewer */ } }
-        w.addEventListener('load', kick)
-        setTimeout(kick, 500)
-        setTimeout(cleanup, 60_000)
-        return
-      }
-      win.addEventListener('afterprint', () => setTimeout(cleanup, 200), { once: true })
-      setTimeout(cleanup, 120_000)
-    }
-
-    let started = false
-    const start = () => {
-      if (started) return
-      started = true
-      // The PDF plugin ignores print() in the same turn as load.
-      setTimeout(printFrame, 200)
-    }
-    iframe.addEventListener('load', start)
-    setTimeout(start, 3000)
   }
 
   return (

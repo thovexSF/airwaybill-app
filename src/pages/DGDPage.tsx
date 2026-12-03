@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { pdf } from '@react-pdf/renderer'
 import { Document, Page } from 'react-pdf'
 import '../lib/pdfWorker'
@@ -22,6 +23,8 @@ import { useDemoMode } from '../components/DemoMode'
 import { track } from '../lib/analytics'
 import { EditableSticker, buildStickersZpl, shipperStickers, stickersSvgs, toEditable } from '../lib/shipperLabel'
 import { printLabelSvgs } from '../lib/labelPrint'
+import { printPdfBlob } from '../lib/printPdf'
+import { PrintMenu } from '../components/PrintMenu'
 import { ShipperLabelDialog } from '../components/ShipperLabelDialog'
 import { buildDotMatrixShipperXlsx, dotMatrixFileName } from '../lib/dotMatrixShipper'
 import { sendLabelToZebra } from '../lib/labelZpl'
@@ -61,6 +64,7 @@ export function DGDPage() {
   const quota = usePdfDownloadGuard()
   const { profile } = useOrgProfile()
   const demo = useDemoMode()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const docId = searchParams.get('id')
@@ -81,6 +85,7 @@ export function DGDPage() {
   const [labelOpen, setLabelOpen] = useState(false)
   const [labels, setLabels] = useState<EditableSticker[]>([])
   const [labelPrinting, setLabelPrinting] = useState(false)
+  const [printing, setPrinting] = useState(false)
   const [formWidth, setFormWidth] = useState(380)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const previewScrollRef = useRef<HTMLDivElement>(null)
@@ -300,6 +305,26 @@ export function DGDPage() {
     setTimeout(() => setSaveMsg(null), 5000)
   }
 
+  /** A printed declaration leaves the app like a downloaded one, so it goes through the same quota. */
+  async function handlePrintSheet() {
+    if (printing) return
+    setPrinting(true)
+    setSaveMsg(null)
+    try {
+      const auth = await authorizeDownload()
+      if (!auth.ok) { onDownloadRefused(auth.message ?? 'Download not allowed'); return }
+      // Rendered now: `pdfBlob` trails the last keystroke by 400ms.
+      const blob = await pdf(<DGDDocument data={docForRender(data)} logoUrl={logo} />).toBlob()
+      if (await printPdfBlob(blob)) track('dgd_printed')
+      else onDownloadRefused(t('dgdPrint.blocked'))
+    } catch (e) {
+      console.error('DGD print error:', e)
+      onDownloadRefused(t('dgdPrint.error'))
+    } finally {
+      setPrinting(false)
+    }
+  }
+
   return (
     <div className="app">
       {/* Topbar */}
@@ -337,22 +362,16 @@ export function DGDPage() {
       <div className="editor-bar" style={{ background: '#6b0000', borderBottom: '1px solid rgba(255,255,255,0.1)', padding: '0 20px', height: 38, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
         {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>Generating…</span>}
         {saveMsg && <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>{saveMsg}</span>}
-        <button
-          className="btn-example"
-          type="button"
-          onClick={handlePrintLabel}
-          title="Edita las etiquetas 10×15 y elige cuáles imprimir. OVERPACK se agrega como otra etiqueta."
-        >
-          Print label
-        </button>
-        <button
-          className="btn-example"
-          type="button"
-          onClick={handleDotMatrix}
-          title="Download the Excel registered to the preprinted form on the OKI dot-matrix printer. Print it at 100% with zero margins."
-        >
-          Dot matrix
-        </button>
+        <PrintMenu
+          label={t('dgdPrint.print')}
+          disabled={printing}
+          options={[
+            // The demo hands out no finished declaration, on paper or as a file.
+            ...(demo ? [] : [{ label: t('dgdPrint.sheet'), hint: t('dgdPrint.sheetHint'), onSelect: handlePrintSheet }]),
+            { label: t('dgdPrint.label'), hint: t('dgdPrint.labelHint'), onSelect: handlePrintLabel },
+            { label: t('dgdPrint.dotMatrix'), hint: t('dgdPrint.dotMatrixHint'), onSelect: handleDotMatrix },
+          ]}
+        />
         {!demo && (
           <button
             className="btn-example"
