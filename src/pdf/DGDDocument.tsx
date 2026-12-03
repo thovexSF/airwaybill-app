@@ -1,7 +1,8 @@
 import React from 'react'
 import { Document, Page, View, Text, Image, StyleSheet, Svg, Path, Line, Text as SvgText } from '@react-pdf/renderer'
-import { DGDData, DGDItem } from '../types/dgd'
+import { DGDData } from '../types/dgd'
 import { DGD_FORM } from './dgdForm'
+import { CELL_LEADING, DGDRow, FIELD_BOX, TextBox, fitSize, layoutItems, wrapText } from './dgdLayout'
 import { signatureState } from '../lib/dgdSignature'
 
 /**
@@ -33,22 +34,10 @@ function At({ x, y, size = 9, width, children }: { x: number; y: number; size?: 
   return <Text style={[s.value, { left: x, top: y - size * BASELINE, fontSize: size, width }]}>{children}</Text>
 }
 
-/** Table geometry, read off the sheet: column rules, header bottom and the dotted footer rule. */
-export const COL = [48.5, 86, 239.5, 277.5, 312, 442, 477.5, 558]
-export const BODY_TOP = 405
-const BODY_BOTTOM = 605
-export const ROW_H = 20
-export const DGD_ROWS = Math.floor((BODY_BOTTOM - BODY_TOP - 4) / ROW_H)
-
-/** Packing Inst. mide 35 pt: una celda de varias líneas (categoría, etiqueta, IT, dimensiones) solo entra con letra menor. */
-function fitPackingCell(i: number, v: string): { left: number; width: number; fontSize: number } | null {
-  if (i !== 5 || v.split('\n').length <= 2) return null
-  return { left: COL[5] + 2, width: COL[6] - COL[5] - 3, fontSize: 6.5 }
-}
-
-function itemCells(item: DGDItem): string[] {
-  const classDiv = item.subsidiaryRisk ? `${item.classDivision} (${item.subsidiaryRisk})` : item.classDivision
-  return [item.unIdNo, item.properShippingName, classDiv, item.packingGroup, item.quantity, item.packingInstruction, item.authorization]
+/** A value set as small as its box needs, broken here so react-pdf does not hyphenate it. */
+function Fit({ x, y, box, children }: { x: number; y: number; box: TextBox; children: string }) {
+  const size = fitSize(children, box)
+  return <At x={x} y={y} size={size} width={box.width + 4}>{wrapText(children ?? '', box.width, size, box.bold ?? true).join('\n')}</At>
 }
 
 /** The sheet itself: filled shapes and every caption, in the form's own positions. */
@@ -98,8 +87,8 @@ function pageNumbers(data: DGDData, index: number, total: number): [string, stri
   return m ? [m[1], m[2]] : ['1', '1']
 }
 
-function DeclarationPage({ data, items, index, total, hideValues, logoUrl }: {
-  data: DGDData; items: DGDItem[]; index: number; total: number; hideValues: boolean; logoUrl?: string
+function DeclarationPage({ data, rows, index, total, hideValues, logoUrl }: {
+  data: DGDData; rows: DGDRow[]; index: number; total: number; hideValues: boolean; logoUrl?: string
 }) {
   // With the on-screen editor open the inputs own the values. They cover the first sheet entirely and only
   // the table on continuation sheets; page numbers are derived, so the PDF always draws them.
@@ -119,38 +108,34 @@ function DeclarationPage({ data, items, index, total, hideValues, logoUrl }: {
       {logoUrl && (
         <Image src={logoUrl} style={{ position: 'absolute', left: LOGO_BOX[0], top: LOGO_BOX[1], width: LOGO_BOX[2], height: LOGO_BOX[3], objectFit: 'contain' }} />
       )}
-      {!hideHeader && <At x={53.3} y={64} size={9} width={236}>{data.shipperNameAndAddress}</At>}
+      {!hideHeader && <Fit x={53.3} y={64} box={FIELD_BOX.shipper}>{data.shipperNameAndAddress}</Fit>}
       {!hideHeader && <At x={420} y={53} size={10}>{data.awbNo}</At>}
       <At x={338} y={74} size={10}>{pageNo}</At>
       <At x={380} y={74} size={10}>{pageTotal}</At>
-      {!hideHeader && <At x={470} y={100} size={8} width={86}>{data.shipperReference}</At>}
-      {!hideHeader && <At x={53.3} y={145} size={9} width={236}>{data.consigneeNameAndAddress}</At>}
+      {!hideHeader && <Fit x={470} y={100} box={FIELD_BOX.reference}>{data.shipperReference}</Fit>}
+      {!hideHeader && <Fit x={53.3} y={145} box={FIELD_BOX.consignee}>{data.consigneeNameAndAddress}</Fit>}
 
       {/* Transport details */}
       {!hideHeader && data.airportOfDeparture && (
-        <Text style={[s.value, { left: 186, top: 260, width: 114, fontSize: 8, lineHeight: 1.15 }]}>{data.airportOfDeparture}</Text>
+        <Text style={[s.value, { left: 186, top: 260, width: 114, fontSize: fitSize(data.airportOfDeparture, FIELD_BOX.departure), lineHeight: 1.15 }]}>{data.airportOfDeparture}</Text>
       )}
-      {!hideHeader && <At x={182} y={313} size={10}>{data.airportOfDestination}</At>}
+      {!hideHeader && <Fit x={182} y={313} box={FIELD_BOX.destination}>{data.airportOfDestination}</Fit>}
       {cargoOnly ? strikeBox(PASSENGER_BOX) : strikeBox(CARGO_ONLY_BOX)}
       {data.isRadioactive ? strikeBox(NON_RADIOACTIVE_BOX) : strikeBox(RADIOACTIVE_BOX)}
 
       {/* Nature and quantity of dangerous goods */}
-      {!hideItems && items.map((item, r) => (
-        <React.Fragment key={item.id}>
-          {itemCells(item).map((v, i) => v ? (
+      {!hideItems && rows.map(row => (
+        <React.Fragment key={row.item.id}>
+          {Object.entries(row.cells).map(([key, c]) => c.lines.some(Boolean) ? (
             <Text
-              key={i}
+              key={key}
               style={[s.value, {
-                left: COL[i] + 3, top: BODY_TOP + 4 + r * ROW_H, width: COL[i + 1] - COL[i] - 6,
-                // Two lines fit in a row: dangerous-goods names are long. The last row has the free
-                // space below it, so a multi-line cell (a shipper with one package) prints in full.
-                height: r === items.length - 1 ? BODY_BOTTOM - (BODY_TOP + 4 + r * ROW_H) : ROW_H - 2,
-                fontSize: 7.2, lineHeight: 1.1, overflow: 'hidden',
-                fontFamily: i === 1 ? 'Helvetica-Bold' : 'Helvetica',
-                ...fitPackingCell(i, v),
+                // The lines are already broken; the extra width keeps react-pdf from breaking (and hyphenating) them again.
+                left: c.x, top: row.top, width: c.width + 4, height: row.height, overflow: 'hidden',
+                fontSize: c.size, lineHeight: CELL_LEADING, fontFamily: c.bold ? 'Helvetica-Bold' : 'Helvetica',
               }]}
             >
-              {v}
+              {c.lines.join('\n')}
             </Text>
           ) : null)}
         </React.Fragment>
@@ -158,11 +143,11 @@ function DeclarationPage({ data, items, index, total, hideValues, logoUrl }: {
 
       {/* Additional handling + certification */}
       {!hideHeader && (
-        <View style={[s.abs, { left: 53.3, top: 634, width: 500, height: 22 }]}>
-          <Text style={{ fontFamily: 'Helvetica', fontSize: 8, lineHeight: 1.2 }}>{data.additionalHandling}</Text>
+        <View style={[s.abs, { left: 53.3, top: 634, width: 500, height: 26 }]}>
+          <Text style={{ fontFamily: 'Helvetica', fontSize: fitSize(data.additionalHandling, FIELD_BOX.handling), lineHeight: 1.2 }}>{data.additionalHandling}</Text>
         </View>
       )}
-      {!hideHeader && <At x={359.3} y={694} size={8.5} width={196}>{sign}</At>}
+      {!hideHeader && <Fit x={359.3} y={694} box={FIELD_BOX.signatory}>{sign}</Fit>}
       {!hideHeader && <At x={456} y={709} size={9} width={100}>{data.signatureDate}</At>}
 
       {signatureState(data) === 'valid' && data.signatureUrl && data.signatureProof && (
@@ -182,14 +167,12 @@ function DeclarationPage({ data, items, index, total, hideValues, logoUrl }: {
 export function DGDDocument({ data, hideValues = false, logoUrl }: { data: DGDData; hideValues?: boolean; logoUrl?: string }) {
   // The table box is fixed on the sheet; more lines continue on further sheets that repeat the
   // hatching, the AWB number and "Page n of N", as DGR 8.1 requires for extension pages.
-  const chunks: DGDItem[][] = []
-  for (let i = 0; i < data.items.length; i += DGD_ROWS) chunks.push(data.items.slice(i, i + DGD_ROWS))
-  if (!chunks.length) chunks.push([])
+  const sheets = layoutItems(data.items)
 
   return (
     <Document>
-      {chunks.map((items, i) => (
-        <DeclarationPage key={i} data={data} items={items} index={i} total={chunks.length} hideValues={hideValues} logoUrl={logoUrl ?? data.logoUrl} />
+      {sheets.map((rows, i) => (
+        <DeclarationPage key={i} data={data} rows={rows} index={i} total={sheets.length} hideValues={hideValues} logoUrl={logoUrl ?? data.logoUrl} />
       ))}
     </Document>
   )

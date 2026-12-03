@@ -52,13 +52,13 @@ function lines(s: string): string[] {
   return s.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean)
 }
 
-function wrap(s: string, width: number): string[] {
+function wrap(s: string, width: number, minCut = 8): string[] {
   const out: string[] = []
   for (const raw of lines(s)) {
     let rest = raw
     while (rest.length > width) {
       let cut = rest.lastIndexOf(' ', width)
-      if (cut < 8) cut = width
+      if (cut < minCut) cut = width
       out.push(rest.slice(0, cut).trim())
       rest = rest.slice(cut).trim()
     }
@@ -141,16 +141,17 @@ export function dotMatrixCells(d: DGDData): Cell[] {
     const un = splitUn(item.unIdNo)
     const psn = wrap(item.properShippingName, 26)
     const qty = wrap(item.quantity, 22)
-    const n = Math.max(psn.length, qty.length, un.num ? 2 : 1)
+    const pack = wrap(item.packingInstruction, 9, 1)
+    const n = Math.max(psn.length, qty.length, pack.length, un.num ? 2 : 1)
     for (let i = 0; i < n && row <= GOODS_LAST; i++, row++) {
       if (i === 0 && un.prefix) put(cells, row, 'B', un.prefix, S.center)
       if (i === 1 && un.num) put(cells, row, 'B', un.num, S.center)
       if (psn[i]) put(cells, row, 'E', psn[i], S.body)
       if (qty[i]) put(cells, row, 'Q', qty[i], S.body)
+      if (pack[i]) put(cells, row, 'X', pack[i], S.center)
       if (i === 0) {
         put(cells, row, 'M', item.classDivision.trim(), S.center)
         put(cells, row, 'O', item.packingGroup.trim(), S.center)
-        put(cells, row, 'X', item.packingInstruction.trim(), S.center)
       }
     }
   }

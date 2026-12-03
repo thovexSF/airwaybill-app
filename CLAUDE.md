@@ -140,7 +140,9 @@ hatching and every caption — is `src/pdf/dgdForm.ts`, **generated** by
 `scripts/extract-dgd-form.py` from a reference PDF's geometry (run it again with
 that PDF to regenerate; never edit the file by hand). `DGDDocument` only places the
 values into that sheet's boxes and continues long tables on extension sheets that
-repeat the hatching, AWB number and "Page n of N". `src/pdf/ManifestDocument.tsx`
+repeat the hatching, AWB number and "Page n of N". `src/pdf/dgdLayout.ts`
+decides wrapping, letter size, row heights and which items go on which sheet, for both
+the PDF and `DGDOverlay`; change it there, never in one of the two. `src/pdf/ManifestDocument.tsx`
 is the renderer for the other original document type, defined more directly (no
 separate layout-schema file, vector-drawn boxes). Every document ported from the `b2b`
 suite follows that simpler shape too — a single `*Document.tsx`, no coordinate

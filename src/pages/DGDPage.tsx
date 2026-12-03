@@ -7,7 +7,8 @@ import '../lib/pdfWorker'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import { DGDData, DGDItem, defaultDGDData } from '../types/dgd'
-import { DGDDocument, DGD_ROWS } from '../pdf/DGDDocument'
+import { DGDDocument } from '../pdf/DGDDocument'
+import { layoutItems } from '../pdf/dgdLayout'
 import { DGDOverlay } from '../components/DGDOverlay'
 import { clearSignature, signatureState, signDgd } from '../lib/dgdSignature'
 import { logoToDataUrl, useOrgProfile } from '../lib/orgProfile'
@@ -57,6 +58,10 @@ function Field({ label, value, onChange, rows, placeholder }: {
 function Row({ children }: { children: React.ReactNode }) {
   return <div className="field-row">{children}</div>
 }
+
+/** Lines typed in the tallest cell, so the form shows what an `<input>` would flatten. */
+const itemLines = (it: DGDItem) =>
+  Math.max(...[it.properShippingName, it.quantity, it.packingInstruction, it.authorization].map(v => (v || '').split('\n').length))
 
 export function DGDPage() {
   const { user, logout, orgName } = useAuth()
@@ -157,8 +162,9 @@ export function DGDPage() {
   // viewer (that emptied it, scrolled it to the top and dropped focus): it only reloads when the sheet itself
   // changes: struck options, number of sheets, draft mark, logo.
   const sigState = signatureState(data)
+  const sheets = layoutItems(data.items)
   const previewKey = overlayMode
-    ? JSON.stringify(['sheet', data.shipmentType, data.isRadioactive, data.isDraft, quota.atLimit, Math.max(1, Math.ceil(data.items.length / DGD_ROWS)), logo, sigState, data.signatureProof?.signedAt])
+    ? JSON.stringify(['sheet', data.shipmentType, data.isRadioactive, data.isDraft, quota.atLimit, sheets.length, logo, sigState, data.signatureProof?.signedAt])
     : JSON.stringify(['full', data, quota.atLimit, logo])
 
   useEffect(() => {
@@ -472,7 +478,7 @@ export function DGDPage() {
                   {data.items.map(item => (
                     <div key={item.id} className="rate-row" style={{ gridTemplateColumns: '70px 1fr 70px 60px 100px 70px 80px 24px' }}>
                       <input value={item.unIdNo} onChange={e => updateItem(item.id, 'unIdNo', e.target.value)} placeholder="UN1234" />
-                      <input value={item.properShippingName} onChange={e => updateItem(item.id, 'properShippingName', e.target.value)} placeholder="Flammable liquid, n.o.s." />
+                      <textarea rows={itemLines(item)} value={item.properShippingName} onChange={e => updateItem(item.id, 'properShippingName', e.target.value)} placeholder="Flammable liquid, n.o.s." />
                       <input value={item.classDivision} onChange={e => updateItem(item.id, 'classDivision', e.target.value)} placeholder="3" />
                       <select value={item.packingGroup} onChange={e => updateItem(item.id, 'packingGroup', e.target.value as any)}>
                         <option value="">—</option>
@@ -480,9 +486,9 @@ export function DGDPage() {
                         <option value="II">II</option>
                         <option value="III">III</option>
                       </select>
-                      <input value={item.quantity} onChange={e => updateItem(item.id, 'quantity', e.target.value)} placeholder="2 x 10L" />
-                      <input value={item.packingInstruction} onChange={e => updateItem(item.id, 'packingInstruction', e.target.value)} placeholder="Y341" />
-                      <input value={item.authorization} onChange={e => updateItem(item.id, 'authorization', e.target.value)} />
+                      <textarea rows={itemLines(item)} value={item.quantity} onChange={e => updateItem(item.id, 'quantity', e.target.value)} placeholder="2 x 10L" />
+                      <textarea rows={itemLines(item)} value={item.packingInstruction} onChange={e => updateItem(item.id, 'packingInstruction', e.target.value)} placeholder="Y341" />
+                      <textarea rows={itemLines(item)} value={item.authorization} onChange={e => updateItem(item.id, 'authorization', e.target.value)} />
                       <button className="btn-remove" onClick={() => removeItem(item.id)}>×</button>
                     </div>
                   ))}
@@ -590,7 +596,8 @@ export function DGDPage() {
                         data={data}
                         scale={zoom * 1.5}
                         pageIndex={i}
-                        items={data.items.slice(i * DGD_ROWS, (i + 1) * DGD_ROWS)}
+                        rows={sheets[i] ?? []}
+                        isLastSheet={i === sheets.length - 1}
                         onField={patch => setData(d => ({ ...d, ...patch }))}
                         onItem={updateItem}
                         onAddItem={addItemWith}

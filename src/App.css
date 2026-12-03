@@ -188,11 +188,12 @@ html[data-hub-modal="1"] .preview-panel > div[style*="overflow"] { padding: 10px
 .rate-header span.col-nature { flex: 2.5; }
 
 .rate-row { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
-.rate-row input, .rate-row select {
+.rate-row input, .rate-row select, .rate-row textarea {
   flex: 1; min-width: 34px; padding: 3px 4px; font-size: 11px;
   border: 1px solid #ccc; border-radius: 3px; background: #fafafa;
 }
-.rate-row input:focus, .rate-row select:focus { outline: none; border-color: var(--red); }
+.rate-row textarea { font-family: inherit; line-height: 1.3; resize: vertical; }
+.rate-row input:focus, .rate-row select:focus, .rate-row textarea:focus { outline: none; border-color: var(--red); }
 .rate-row input.col-nature { flex: 2.5; }
 .rate-row select.col-unit { max-width: 40px; min-width: 40px; }
 
