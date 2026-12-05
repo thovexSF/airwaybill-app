@@ -11,6 +11,7 @@ import { DownloadAuthorization } from '../lib/pdfQuota'
 import { LangSwitcher } from './LangSwitcher'
 import { useDemoMode } from './DemoMode'
 import { useTranslation } from 'react-i18next'
+import { WatermarkUpgradePrompt } from './WatermarkUpgradePrompt'
 
 
 /**
@@ -62,6 +63,9 @@ export function DocEditorShell<T>({
   const { plan, docsUsedThisMonth, docLimit } = usePlan()
   const [downloading, setDownloading] = useState(false)
   const [downloadMsg, setDownloadMsg] = useState<string | null>(null)
+  const docType = data && typeof data === 'object' && 'docType' in data
+    ? String((data as { docType?: unknown }).docType ?? 'document')
+    : 'document'
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null)
@@ -246,6 +250,10 @@ export function DocEditorShell<T>({
           </button>
         )}
       </div>
+
+      {!demo && forceWatermark && plan === 'free' && (
+        <WatermarkUpgradePrompt source="shared_editor_download" docType={docType} />
+      )}
 
       <div className="main">
         {/* ── Form panel ── */}

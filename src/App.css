@@ -55,6 +55,22 @@ html[data-hub-modal="1"] .app {
 }
 .btn-download:hover { background: #ffe8e8; transform: translateY(-1px); }
 
+.watermark-upgrade-prompt {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: #fff7df; color: #4b3300; border-bottom: 1px solid #f0c36a;
+  padding: 10px 20px; font-size: 13px; line-height: 1.35;
+}
+.watermark-upgrade-prompt strong { display: block; margin-bottom: 2px; color: #2f2100; }
+.watermark-upgrade-prompt.compact {
+  border: 1px solid #f0c36a; border-radius: 8px; margin-top: 12px;
+  padding: 10px 12px;
+}
+.watermark-upgrade-link {
+  flex-shrink: 0; color: var(--red); font-weight: 800; text-decoration: none;
+  white-space: nowrap;
+}
+.watermark-upgrade-link:hover { text-decoration: underline; }
+
 .btn-save {
   background: #fff; color: var(--red); border: none;
   padding: 6px 16px; border-radius: 4px; font-size: 12px; font-weight: 700;
@@ -262,6 +278,12 @@ html[data-hub-modal="1"] .preview-panel > div[style*="overflow"] { padding: 10px
   .topbar-sub { display: none; }
   .topbar-actions { gap: 6px !important; }
   .topbar-actions > span:first-child { display: none; } /* hide email */
+
+  .watermark-upgrade-prompt {
+    align-items: flex-start; flex-direction: column; gap: 8px;
+    padding: 10px 12px;
+  }
+  .watermark-upgrade-link { white-space: normal; }
 
   /* Action bar: scrollable row */
   .action-bar { padding: 0 10px !important; overflow-x: auto; }
