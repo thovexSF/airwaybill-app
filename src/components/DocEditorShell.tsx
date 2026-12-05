@@ -11,6 +11,7 @@ import { DownloadAuthorization } from '../lib/pdfQuota'
 import { LangSwitcher } from './LangSwitcher'
 import { useDemoMode } from './DemoMode'
 import { useTranslation } from 'react-i18next'
+import { FreeLimitBanner } from './FreeLimitBanner'
 
 
 /**
@@ -246,6 +247,8 @@ export function DocEditorShell<T>({
           </button>
         )}
       </div>
+
+      {!demo && forceWatermark && <FreeLimitBanner />}
 
       <div className="main">
         {/* ── Form panel ── */}

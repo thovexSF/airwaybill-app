@@ -70,6 +70,45 @@ html[data-hub-modal="1"] .app {
 }
 .btn-example:hover { background: rgba(255,255,255,0.25); }
 
+.free-limit-banner {
+  background: #fff3cd;
+  border-bottom: 1px solid #ffc107;
+  padding: 8px 20px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.free-limit-banner-cta {
+  color: var(--red);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.free-limit-banner-cta:hover { text-decoration: underline; }
+
+.pricing-upgrade-note {
+  background: #fff8e1;
+  border: 1px solid #f5d36d;
+  border-radius: 10px;
+  color: #553b00;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  text-align: center;
+}
+.pricing-upgrade-note strong {
+  color: var(--red);
+  font-size: 15px;
+}
+.pricing-upgrade-note span {
+  font-size: 13px;
+}
+
 .main { display: flex; flex: 1; overflow: hidden; }
 
 /* ── Form Panel ── */
@@ -238,6 +277,7 @@ html[data-hub-modal="1"] .preview-panel > div[style*="overflow"] { padding: 10px
 @media (max-width: 768px) {
   /* App becomes scrollable instead of locked viewport */
   .app { height: auto !important; overflow: visible !important; }
+  .free-limit-banner { align-items: flex-start; flex-direction: column; }
   .main { flex-direction: column; overflow: visible !important; height: auto !important; }
 
   /* Form panel takes full width */
