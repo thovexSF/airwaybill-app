@@ -3,6 +3,7 @@ import { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { isPartnerHost } from '../lib/partnerHost'
 import { usePostHog } from '@posthog/react'
+import { trackSignUp } from '../lib/analytics'
 
 type AuthContextValue = {
   user: User | null
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (pendingProvider) {
           sessionStorage.removeItem('posthog_pending_login')
           posthog?.capture('user_logged_in', { method: pendingProvider })
+          // OAuth no distingue alta de login: una cuenta creada hace minutos es un registro nuevo.
+          if (Date.now() - new Date(s.user.created_at).getTime() < 5 * 60_000) trackSignUp(pendingProvider)
         }
         supabase.rpc('record_login').then(({ error }) => {
           if (error) console.error('record_login failed:', error)

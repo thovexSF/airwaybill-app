@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import './AuthPage.css'
 import { LangSwitcher } from '../components/LangSwitcher'
 import { usePostHog } from '@posthog/react'
+import { trackSignUp } from '../lib/analytics'
 
 export function SignupPage() {
   const { t } = useTranslation()
@@ -28,6 +29,7 @@ export function SignupPage() {
     if (!result.ok) { setError(result.error); return }
     ;(window as any).clarity?.('event', 'signup_completed')
     posthog?.capture('user_signed_up', { method: 'email', company_name: companyName })
+    trackSignUp('email')
     navigate('/my-awbs?modal=onboarding', { replace: true })
   }
 

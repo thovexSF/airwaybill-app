@@ -50,3 +50,12 @@ export function resetAnalytics() {
   if (!initialized) return
   posthog.reset()
 }
+
+// GA4 (gtag en index.html): Google Ads importa estos eventos como conversiones al vincular la propiedad.
+export function trackSignUp(method: string) {
+  ;(window as any).gtag?.('event', 'sign_up', { method })
+}
+
+export function trackPurchase(transactionId: string, value: number, currency: string) {
+  ;(window as any).gtag?.('event', 'purchase', { transaction_id: transactionId, value, currency })
+}

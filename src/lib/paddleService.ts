@@ -1,4 +1,5 @@
 import { initializePaddle, type Paddle } from '@paddle/paddle-js'
+import { trackPurchase } from './analytics'
 
 let paddle: Paddle | undefined
 
@@ -7,6 +8,10 @@ export async function getPaddle(): Promise<Paddle> {
   paddle = await initializePaddle({
     environment: (import.meta.env.VITE_PADDLE_ENV ?? 'sandbox') as 'sandbox' | 'production',
     token: import.meta.env.VITE_PADDLE_CLIENT_TOKEN,
+    eventCallback: (e) => {
+      if (e.name !== 'checkout.completed' || !e.data) return
+      trackPurchase(e.data.transaction_id, e.data.totals.total, e.data.currency_code)
+    },
   })
   if (!paddle) throw new Error('Paddle failed to initialize')
   return paddle
