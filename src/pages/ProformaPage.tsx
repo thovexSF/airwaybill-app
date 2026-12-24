@@ -259,7 +259,7 @@ export function ProformaPage() {
             checked={data.isDraft || atLimit}
             onChange={set('isDraft')}
             disabled={atLimit}
-            hint={atLimit ? 'Plan gratis: alcanzaste el límite de documentos del mes, el PDF lleva DRAFT hasta que actualices el plan.' : undefined}
+            hint={atLimit ? 'Alcanzaste el límite de documentos de tu plan: el PDF lleva DRAFT hasta que lo actualices.' : undefined}
           />
         </Row>
       </Section>

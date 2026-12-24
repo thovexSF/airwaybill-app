@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
-import { usePlan } from '../lib/usePlan'
+import { usePlan, STARTER_DOC_LIMIT } from '../lib/usePlan'
 import { openCheckout } from '../lib/paddleService'
 import { PLANS, PRICE_IDS, SALES_EMAIL } from '../data/plans'
 import { LangSwitcher } from '../components/LangSwitcher'
@@ -153,7 +153,7 @@ export function PricingPage() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20, maxWidth: 720, margin: '0 auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20, maxWidth: 1040, margin: '0 auto' }}>
           {PLANS.map((p) => {
             const isCurrent = user && currentPlan === p.id
             // Enterprise is a manual deal: no self-serve changes from here.
@@ -162,7 +162,7 @@ export function PricingPage() {
             const priceId = PRICE_IDS[p.id]
             const name = t(`plans.${p.id}.name`)
             const cta = t(`plans.${p.id}.cta`)
-            const features = t(`plans.${p.id}.features`, { returnObjects: true }) as string[]
+            const features = t(`plans.${p.id}.features`, { returnObjects: true, n: STARTER_DOC_LIMIT }) as string[]
 
             return (
               <div key={p.id} style={{

@@ -8,7 +8,7 @@ export type Plan = 'free' | 'starter' | 'pro' | 'enterprise'
 export interface PlanInfo {
   plan: Plan
   orgId: string | null
-  /** Documents of any type downloaded as PDF over the account's lifetime (the free-plan unit). */
+  /** Documents charged against the plan's allowance: lifetime on Free, the current month on Starter. */
   docsUsedThisMonth: number
   docLimit: number | null  // null = unlimited
   canDownloadDocument: boolean
@@ -18,10 +18,12 @@ export interface PlanInfo {
 
 // Keep in step with free_doc_limit() in supabase/migration_free_lifetime_limit.sql.
 export const FREE_DOC_LIMIT = 10
+// Per calendar month. Keep in step with starter_doc_limit() in supabase/migration_starter_monthly_limit.sql.
+export const STARTER_DOC_LIMIT = 15
 
 const LIMITS: Record<Plan, number | null> = {
   free:       FREE_DOC_LIMIT,
-  starter:    null,
+  starter:    STARTER_DOC_LIMIT,
   pro:        null,
   enterprise: null,
 }
@@ -42,11 +44,13 @@ export function usePlan(): PlanInfo {
   const [used, setUsed]   = useState(0)
   const [loading, setLoading] = useState(!hosted)
 
-  async function loadUsage(id: string) {
-    const { data: usage } = await supabase
+  async function loadUsage(id: string, p: Plan) {
+    let query = supabase
       .from('awb_usage')
       .select('count')
       .eq('organization_id', id)
+    if (p === 'starter') query = query.eq('month', new Date().toISOString().slice(0, 7))
+    const { data: usage } = await query
 
     setUsed((usage ?? []).reduce((n, r) => n + (r.count ?? 0), 0))
   }
@@ -68,11 +72,11 @@ export function usePlan(): PlanInfo {
       if (!membership) { setLoading(false); return }
 
       const id   = membership.organization_id
-      const p    = (membership.organizations as any)?.plan ?? 'free'
+      const p: Plan = hasUnlimitedEmail(user!.email) ? 'enterprise' : (membership.organizations as any)?.plan ?? 'free'
       setOrgId(id)
-      setPlan(hasUnlimitedEmail(user!.email) ? 'enterprise' : p)
+      setPlan(p)
 
-      await loadUsage(id)
+      await loadUsage(id, p)
       setLoading(false)
     }
 
@@ -82,7 +86,7 @@ export function usePlan(): PlanInfo {
   const limit = LIMITS[plan]
   const canDownloadDocument = limit === null || used < limit
   const refreshUsage = async () => {
-    if (orgId) await loadUsage(orgId)
+    if (orgId) await loadUsage(orgId, plan)
   }
 
   return {

@@ -1,9 +1,8 @@
 export type PlanId = 'free' | 'starter' | 'pro' | 'enterprise'
 
 /**
- * Plans on sale: Free and Pro. 'starter' and 'enterprise' are still valid values of
- * organizations.plan (older subscriptions, manual deals) and keep their entitlements,
- * but are no longer offered. Names, prices and features live in i18n under plans.<id>.
+ * Plans on sale: Free, Starter and Pro. 'enterprise' is still a valid value of
+ * organizations.plan (manual deals) and keeps its entitlements, but is not offered. Names, prices and features live in i18n under plans.<id>.
  */
 export interface PlanConfig {
   id: PlanId
@@ -13,11 +12,13 @@ export interface PlanConfig {
 
 export const PLANS: PlanConfig[] = [
   { id: 'free', highlight: false, ctaLink: '/signup' },
-  { id: 'pro', highlight: true },
+  { id: 'starter', highlight: true },
+  { id: 'pro', highlight: false },
 ]
 
 export const SALES_EMAIL = 'support@airwaybill.app'
 
 export const PRICE_IDS: Partial<Record<PlanId, string>> = {
+  starter: import.meta.env.VITE_PADDLE_PRICE_STARTER,
   pro: import.meta.env.VITE_PADDLE_PRICE_PRO,
 }

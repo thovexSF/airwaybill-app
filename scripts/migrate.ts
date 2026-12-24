@@ -27,6 +27,7 @@ const MIGRATIONS = [
   'migration_free_doc_limit_10.sql',
   'migration_schema_migrations_rls.sql',
   'migration_org_member_names.sql',
+  'migration_starter_monthly_limit.sql',
 ]
 
 const url = process.env.DATABASE_URL

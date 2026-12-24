@@ -59,8 +59,8 @@ export function usePdfDownloadGuard() {
   const { plan, orgId, canDownloadDocument, docsUsedThisMonth, docLimit, refreshUsage } = usePlan()
   const [countedAt, setCountedAt] = useState<string | null>(null)
 
-  const atLimit = plan === 'free' && !canDownloadDocument && !countedAt
-  const limitMessage = t('editor.limitReached')
+  const atLimit = !canDownloadDocument && !countedAt
+  const limitMessage = t(plan === 'starter' ? 'editor.limitReachedStarter' : 'editor.limitReached', { n: docLimit })
 
   async function authorize(documentId: string | null): Promise<DownloadAuthorization> {
     // Over the allowance the RPC still runs (the backoffice logs every PDF) but charges

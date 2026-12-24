@@ -73,7 +73,7 @@ export function EditorPage() {
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
   const [downloadCountedAt, setDownloadCountedAt] = useState<string | null>(null)
   // Free plan, allowance spent: documents still download, but always with the DRAFT watermark.
-  const atLimit = plan === 'free' && !canDownloadDocument && !downloadCountedAt
+  const atLimit = !canDownloadDocument && !downloadCountedAt
   const renderData = atLimit ? { ...data, isDraft: true } : data
   const [formWidth, setFormWidth] = useState(initialFormWidth)
   const [pdfScale] = useState<'sm' | 'md' | 'lg'>('lg')
@@ -368,8 +368,8 @@ export function EditorPage() {
         <div className="topbar-actions">
           <span style={{ color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>
             {orgName ?? user?.email}
-            {plan === 'free' && docLimit !== null && (
-              <span style={{ marginLeft: 6, opacity: 0.7 }}>· {docsUsedThisMonth}/{docLimit} {t('editor.freeDocs')}</span>
+            {docLimit !== null && (
+              <span style={{ marginLeft: 6, opacity: 0.7 }}>· {docsUsedThisMonth}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocs' : 'editor.freeDocs')}</span>
             )}
           </span>
           {/* Plan badge — simple label for paid users */}
@@ -430,8 +430,8 @@ export function EditorPage() {
       {/* Free plan limit banner */}
       {atLimit && (
         <div style={{ background: '#fff3cd', borderBottom: '1px solid #ffc107', padding: '8px 20px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>{t('editor.limitBanner')}</span>
-          <Link to="/pricing" style={{ fontWeight: 700, color: 'var(--red)', textDecoration: 'none' }}>{t('editor.upgradeNow')}</Link>
+          <span>{t(plan === 'starter' ? 'editor.limitBannerStarter' : 'editor.limitBanner', { n: docLimit })}</span>
+          <Link to="/pricing" style={{ fontWeight: 700, color: 'var(--red)', textDecoration: 'none' }}>{t(plan === 'starter' ? 'editor.upgradeNowPro' : 'editor.upgradeNow')}</Link>
         </div>
       )}
 

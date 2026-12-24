@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { PLANS, SALES_EMAIL } from '../data/plans'
+import { STARTER_DOC_LIMIT } from '../lib/usePlan'
 import { DOC_CATEGORIES, DOC_TYPES } from '../lib/docTypes'
 import './LandingPage.css'
 import { LangSwitcher } from '../components/LangSwitcher'
@@ -126,7 +127,7 @@ export function LandingPage() {
           <p className="lp-section-sub">{t('landing.pricing.sub')}</p>
           <div className="lp-plans">
             {PLANS.map(plan => {
-              const features = t(`plans.${plan.id}.features`, { returnObjects: true }) as string[]
+              const features = t(`plans.${plan.id}.features`, { returnObjects: true, n: STARTER_DOC_LIMIT }) as string[]
               return (
                 <div key={plan.id} className={`lp-plan ${plan.highlight ? 'lp-plan-highlight' : ''}`}>
                   {plan.highlight && <div className="lp-plan-badge">{t('pricing.popular')}</div>}

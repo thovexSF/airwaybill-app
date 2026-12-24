@@ -403,9 +403,9 @@ export function MyAWBsPage() {
         {isAdminUiUser(user?.email) && <Link to="/admin" className="hub-bar-admin">Admin</Link>}
         <div className="hub-bar-right">
           <div className="hub-bar-group">
-            {plan === 'free' && docLimit !== null && (
+            {docLimit !== null && (
               <span className={`hub-bar-usage${docsUsedThisMonth >= docLimit ? ' full' : ''}`}>
-                {docsUsedThisMonth}/{docLimit} {t('editor.freeDocsShort')}
+                {docsUsedThisMonth}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocsShort' : 'editor.freeDocsShort')}
               </span>
             )}
             {plan !== 'free' && <span className="hub-bar-plan">{plan}</span>}
