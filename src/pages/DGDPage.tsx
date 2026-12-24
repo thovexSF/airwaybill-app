@@ -139,7 +139,7 @@ export function DGDPage() {
     try {
       const logoUrl = await logoToDataUrl(file)
       setData(d => ({ ...d, logoUrl }))
-    } catch { setSaveMsg('No se pudo leer el logo') }
+    } catch { setSaveMsg(t('dgd.logoReadError')) }
   }
   const docForRender = (d: DGDData) => (quota.atLimit ? { ...d, isDraft: true } : d)
 
@@ -193,10 +193,10 @@ export function DGDPage() {
       const doc = await saveDGD(data, currentId ?? undefined)
       setCurrentId(doc.id)
       navigate(`/dgd?id=${doc.id}`, { replace: true })
-      setSaveMsg('Saved')
+      setSaveMsg(t('docShell.saved'))
       setTimeout(() => setSaveMsg(null), 2500)
     } catch {
-      setSaveMsg('Save error')
+      setSaveMsg(t('editor.saveError'))
     }
     setSaving(false)
   }
@@ -240,7 +240,7 @@ export function DGDPage() {
       track('dgd_label_printed', { overpack: chosen.some(l => l.overpack), count: chosen.length, via: 'system' })
       setLabelOpen(false)
     } catch {
-      setSaveMsg('Label error')
+      setSaveMsg(t('dgd.labelError'))
     } finally {
       setLabelPrinting(false)
     }
@@ -255,15 +255,15 @@ export function DGDPage() {
     try {
       const where = await sendLabelToZebra(buildStickersZpl(chosen), `Shipper_${data.awbNo || 'label'}.zpl`)
       setSaveMsg(
-        where === 'browser-print' ? 'Label sent to Zebra'
-          : where === 'printer-error' ? 'Browser Print is running, but the printer rejected the label — ZPL downloaded'
-          : where === 'blocked' ? 'Chrome blocked Browser Print. Allow local network access for this site — ZPL downloaded'
-          : 'Browser Print not found — ZPL downloaded',
+        where === 'browser-print' ? t('dgd.labelSent')
+          : where === 'printer-error' ? t('dgd.labelPrinterError')
+          : where === 'blocked' ? t('dgd.labelBlocked')
+          : t('dgd.labelNotFound'),
       )
       track('dgd_label_printed', { overpack: chosen.some(l => l.overpack), count: chosen.length })
       setLabelOpen(false)
     } catch {
-      setSaveMsg('Label error')
+      setSaveMsg(t('dgd.labelError'))
     } finally {
       setLabelPrinting(false)
     }
@@ -318,7 +318,7 @@ export function DGDPage() {
     setSaveMsg(null)
     try {
       const auth = await authorizeDownload()
-      if (!auth.ok) { onDownloadRefused(auth.message ?? 'Download not allowed'); return }
+      if (!auth.ok) { onDownloadRefused(auth.message ?? t('docShell.downloadNotAllowed')); return }
       // Rendered now: `pdfBlob` trails the last keystroke by 400ms.
       const blob = await pdf(<DGDDocument data={docForRender(data)} logoUrl={logo} />).toBlob()
       if (await printPdfBlob(blob)) track('dgd_printed')
@@ -336,10 +336,10 @@ export function DGDPage() {
       {/* Topbar */}
       <div className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Link to={demo ? '/demo' : '/my-awbs'} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{demo ? '← All documents' : '← My Docs'}</Link>
+          <Link to={demo ? '/demo' : '/my-awbs'} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{demo ? t('docShell.allDocs') : t('docShell.myDocs')}</Link>
           <div>
             <Link to="/" style={{ color: '#fff', textDecoration: 'none' }} className="topbar-logo">✈ AIRWAYBILL APP</Link>
-            <div className="topbar-sub">Dangerous Goods Declaration</div>
+            <div className="topbar-sub">{t('dgd.subtitle')}</div>
           </div>
         </div>
         <div className="topbar-actions">
@@ -347,7 +347,7 @@ export function DGDPage() {
             <>
               <span style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20 }}>Demo</span>
               <LangSwitcher />
-              <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>Create free account</Link>
+              <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>{t('docShell.createAccount')}</Link>
             </>
           ) : (
             <>
@@ -358,7 +358,7 @@ export function DGDPage() {
                 </span>
               )}
               <LangSwitcher />
-              <button className="btn-example" onClick={logout}>Sign Out</button>
+              <button className="btn-example" onClick={logout}>{t('common.signOut')}</button>
             </>
           )}
         </div>
@@ -366,7 +366,7 @@ export function DGDPage() {
 
       {/* Action bar */}
       <div className="editor-bar" style={{ background: '#6b0000', borderBottom: '1px solid rgba(255,255,255,0.1)', padding: '0 20px', height: 38, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-        {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>Generating…</span>}
+        {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{t('docShell.generating')}</span>}
         {saveMsg && <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>{saveMsg}</span>}
         <PrintMenu
           label={t('dgdPrint.print')}
@@ -384,13 +384,13 @@ export function DGDPage() {
             onClick={handleSave}
             disabled={saving || blocked}
             style={{ background: 'rgba(255,255,255,0.15)', fontWeight: 700, opacity: blocked ? 0.5 : 1 }}
-            title={blocked ? 'Upgrade to Pro to save DGDs' : undefined}
+            title={blocked ? t('dgd.upgradeToSave') : undefined}
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('common.saving') : t('common.save')}
           </button>
         )}
         {demo ? (
-          <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>Sign up to download PDF</Link>
+          <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>{t('docShell.signUpToDownload')}</Link>
         ) : pdfUrl && (
           <DownloadPdfButton
             pdfUrl={pdfUrl}
@@ -407,72 +407,72 @@ export function DGDPage() {
         <div className="form-panel-wrap" style={{ width: formWidth }}>
           <div className="form-panel">
 
-            <Section title="Header">
-              <Field label="Shipper Name & Address" value={data.shipperNameAndAddress} onChange={set('shipperNameAndAddress')} rows={3} />
-              <Field label="Consignee Name & Address" value={data.consigneeNameAndAddress} onChange={set('consigneeNameAndAddress')} rows={3} />
+            <Section title={t('dgd.sections.header')}>
+              <Field label={t('dgd.fields.shipper')} value={data.shipperNameAndAddress} onChange={set('shipperNameAndAddress')} rows={3} />
+              <Field label={t('dgd.fields.consignee')} value={data.consigneeNameAndAddress} onChange={set('consigneeNameAndAddress')} rows={3} />
               <Row>
-                <Field label="Air Waybill No." value={data.awbNo} onChange={set('awbNo')} placeholder="999-12345675" />
-                <Field label="Page of Pages" value={data.pageOf} onChange={set('pageOf')} placeholder="1 of 1" />
+                <Field label={t('dgd.fields.awbNo')} value={data.awbNo} onChange={set('awbNo')} placeholder="999-12345675" />
+                <Field label={t('dgd.fields.pageOf')} value={data.pageOf} onChange={set('pageOf')} placeholder={t('dgd.fields.pageOfPlaceholder')} />
               </Row>
-              <Field label="Shipper's Reference (optional)" value={data.shipperReference} onChange={set('shipperReference')} />
+              <Field label={t('dgd.fields.reference')} value={data.shipperReference} onChange={set('shipperReference')} />
               <div className="field">
-                <label>Logo</label>
+                <label>{t('dgd.fields.logo')}</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <label title="Clic para cambiar. También puedes pegar una imagen." tabIndex={0}
+                  <label title={t('dgd.fields.logoHint')} tabIndex={0}
                     onPaste={e => { const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); setLogoFile(f) } }}
                     style={{ width: 160, height: 48, border: '1px dashed #ccc', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff', cursor: 'pointer', overflow: 'hidden' }}>
-                    {logo ? <img src={logo} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: 11, color: '#aaa' }}>Pegar o elegir</span>}
+                    {logo ? <img src={logo} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: 11, color: '#aaa' }}>{t('dgd.fields.logoPick')}</span>}
                     <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }}
                       onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; setLogoFile(f) }} />
                   </label>
                   {logo && (
                     <button type="button" onClick={() => setData(d => ({ ...d, logoUrl: '' }))}
                       style={{ background: 'none', border: 0, color: '#777', textDecoration: 'underline', cursor: 'pointer', fontSize: 12 }}>
-                      Quitar
+                      {t('dgd.fields.logoRemove')}
                     </button>
                   )}
                 </div>
               </div>
             </Section>
 
-            <Section title="Transport">
+            <Section title={t('dgd.sections.transport')}>
               <Row>
-                <Field label="Airport of Departure" value={data.airportOfDeparture} onChange={set('airportOfDeparture')} placeholder="SCL" />
-                <Field label="Airport of Destination" value={data.airportOfDestination} onChange={set('airportOfDestination')} placeholder="MIA" />
+                <Field label={t('dgd.fields.departure')} value={data.airportOfDeparture} onChange={set('airportOfDeparture')} placeholder="SCL" />
+                <Field label={t('dgd.fields.destination')} value={data.airportOfDestination} onChange={set('airportOfDestination')} placeholder="MIA" />
               </Row>
               <Row>
                 <div className="field">
-                  <label>Aircraft Limitation</label>
+                  <label>{t('dgd.fields.aircraft')}</label>
                   <select value={data.shipmentType} onChange={e => set('shipmentType')(e.target.value)}>
-                    <option value="cargo_only">Cargo Aircraft Only</option>
-                    <option value="passenger_and_cargo">Passenger and Cargo Aircraft</option>
+                    <option value="cargo_only">{t('dgd.fields.cargoOnly')}</option>
+                    <option value="passenger_and_cargo">{t('dgd.fields.passengerCargo')}</option>
                   </select>
                 </div>
                 <div className="field">
-                  <label>Shipment Type</label>
+                  <label>{t('dgd.fields.shipmentType')}</label>
                   <label className="toggle" style={{ marginTop: 6 }}>
                     <input
                       type="checkbox"
                       checked={!!data.isRadioactive}
                       onChange={e => set('isRadioactive')(e.target.checked)}
                     />
-                    <span>Radioactive</span>
+                    <span>{t('dgd.fields.radioactive')}</span>
                   </label>
                 </div>
               </Row>
             </Section>
 
-            <Section title="Dangerous Goods">
+            <Section title={t('dgd.sections.goods')}>
               <div className="rate-table">
                 <div className="rate-inner" style={{ minWidth: 600 }}>
                   <div className="rate-header" style={{ gridTemplateColumns: '70px 1fr 70px 60px 100px 70px 80px 24px' }}>
-                    <span>UN/ID No.</span>
-                    <span>Proper Shipping Name</span>
-                    <span>Class/Div.</span>
-                    <span>PG</span>
-                    <span>Quantity & Packing</span>
-                    <span>Pack. Inst.</span>
-                    <span>Authorization</span>
+                    <span>{t('dgd.fields.unId')}</span>
+                    <span>{t('dgd.fields.psn')}</span>
+                    <span>{t('dgd.fields.classDiv')}</span>
+                    <span>{t('dgd.fields.pg')}</span>
+                    <span>{t('dgd.fields.qtyPacking')}</span>
+                    <span>{t('dgd.fields.packInst')}</span>
+                    <span>{t('dgd.fields.authorization')}</span>
                     <span></span>
                   </div>
                   {data.items.map(item => (
@@ -493,43 +493,43 @@ export function DGDPage() {
                     </div>
                   ))}
                 </div>
-                <button className="btn-add" onClick={addItem}>+ Add Item</button>
+                <button className="btn-add" onClick={addItem}>{t('dgd.fields.addItem')}</button>
               </div>
             </Section>
 
-            <Section title="Additional Handling Information">
-              <Field label="Handling Information" value={data.additionalHandling} onChange={set('additionalHandling')} rows={3} placeholder="Keep upright. Do not stack." />
+            <Section title={t('dgd.sections.handling')}>
+              <Field label={t('dgd.fields.handling')} value={data.additionalHandling} onChange={set('additionalHandling')} rows={3} placeholder={t('dgd.fields.handlingPlaceholder')} />
             </Section>
 
-            <Section title="Certification">
+            <Section title={t('dgd.sections.certification')}>
               <Row>
-                <Field label="Name of Signatory" value={data.signatoryName} onChange={set('signatoryName')} />
-                <Field label="Title" value={data.signatoryTitle} onChange={set('signatoryTitle')} />
+                <Field label={t('dgd.fields.signatory')} value={data.signatoryName} onChange={set('signatoryName')} />
+                <Field label={t('dgd.fields.title')} value={data.signatoryTitle} onChange={set('signatoryTitle')} />
               </Row>
-              <Field label="Date" value={data.signatureDate} onChange={set('signatureDate')} placeholder="01-JAN-2025" />
+              <Field label={t('dgd.fields.date')} value={data.signatureDate} onChange={set('signatureDate')} placeholder="01-JAN-2025" />
               {!demo && (
                 <div className="field">
-                  <label>Signature</label>
+                  <label>{t('dgd.fields.signature')}</label>
                   {sigState === 'valid' ? (
                     <div style={{ fontSize: 12, color: '#2f7d32', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <span>Signed {data.signatureProof?.signedAt.slice(0, 16).replace('T', ' ')} UTC</span>
-                      <button type="button" className="btn-example" style={{ color: 'var(--red)', background: 'none' }} onClick={() => setData(d => clearSignature(d))}>Remove</button>
+                      <span>{t('dgd.fields.signedAt', { at: data.signatureProof?.signedAt.slice(0, 16).replace('T', ' ') })}</span>
+                      <button type="button" className="btn-example" style={{ color: 'var(--red)', background: 'none' }} onClick={() => setData(d => clearSignature(d))}>{t('dgd.fields.removeSignature')}</button>
                     </div>
                   ) : profile.signatureUrl ? (
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <button type="button" className="btn-download" style={{ fontSize: 12, padding: '6px 14px' }} onClick={signNow}>Sign with my signature</button>
-                      {sigState === 'modified' && <span style={{ fontSize: 11, color: 'var(--red)' }}>The declaration changed after it was signed. Sign again.</span>}
+                      <button type="button" className="btn-download" style={{ fontSize: 12, padding: '6px 14px' }} onClick={signNow}>{t('dgd.fields.signNow')}</button>
+                      {sigState === 'modified' && <span style={{ fontSize: 11, color: 'var(--red)' }}>{t('dgd.fields.signedChanged')}</span>}
                     </div>
                   ) : (
-                    <span style={{ fontSize: 12, color: '#777' }}>No signature saved. Upload one in Settings, under Company profile.</span>
+                    <span style={{ fontSize: 12, color: '#777' }}>{t('dgd.fields.noSignature')}</span>
                   )}
                 </div>
               )}
               <div className="field">
-                <label>Draft watermark</label>
+                <label>{t('dgd.fields.draft')}</label>
                 <label className="toggle">
                   <input type="checkbox" checked={data.isDraft} onChange={e => set('isDraft')(e.target.checked)} />
-                  <span>Show DRAFT</span>
+                  <span>{t('dgd.fields.showDraft')}</span>
                 </label>
               </div>
             </Section>
@@ -538,7 +538,7 @@ export function DGDPage() {
           {/* Mobile-only: sticky download bar */}
           <div className="mobile-pdf-strip">
             {demo
-              ? <Link to="/signup" className="btn-download" style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px', textDecoration: 'none' }}>Sign up to download PDF</Link>
+              ? <Link to="/signup" className="btn-download" style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px', textDecoration: 'none' }}>{t('docShell.signUpToDownload')}</Link>
               : pdfUrl
               ? <DownloadPdfButton
                   pdfUrl={pdfUrl}
@@ -546,15 +546,15 @@ export function DGDPage() {
                   authorize={authorizeDownload}
                   onRefused={onDownloadRefused}
                   onDownloaded={() => track('dgd_downloaded')}
-                  label="↓ Download DGD PDF"
+                  label={t('dgd.downloadMobile')}
                   style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px' }}
                 />
-              : <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, flex: 1, textAlign: 'center' }}>Generando PDF…</span>
+              : <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, flex: 1, textAlign: 'center' }}>{t('docShell.generatingPdf')}</span>
             }
           </div>
         </div>
 
-        <div className="resize-handle" onMouseDown={onDragStart} title="Drag to resize" />
+        <div className="resize-handle" onMouseDown={onDragStart} title={t('docShell.dragResize')} />
 
         {/* PDF Preview */}
         <div className="preview-panel">
@@ -562,15 +562,15 @@ export function DGDPage() {
             <button onClick={() => setZoom(z => Math.max(z - 0.1, 0.4))} style={{ background: '#444', border: 'none', color: '#fff', width: 26, height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 16 }}>−</button>
             <span style={{ color: '#ccc', fontSize: 12, minWidth: 40, textAlign: 'center' }}>{Math.round(zoom * 100)}%</span>
             <button onClick={() => setZoom(z => Math.min(z + 0.1, 2.5))} style={{ background: '#444', border: 'none', color: '#fff', width: 26, height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 16 }}>+</button>
-            <button onClick={() => setZoom(1.0)} style={{ background: '#333', border: 'none', color: '#aaa', padding: '0 8px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>Reset</button>
+            <button onClick={() => setZoom(1.0)} style={{ background: '#333', border: 'none', color: '#aaa', padding: '0 8px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>{t('editor.zoomReset')}</button>
             <button
               onClick={() => setOverlayMode(m => !m)}
-              title="Type directly on the sheet"
+              title={t('dgd.editOnSheetHint')}
               style={{ background: overlayMode ? 'var(--red)' : '#333', border: 'none', color: overlayMode ? '#fff' : '#aaa', padding: '0 10px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11, fontWeight: 700 }}
             >
-              {overlayMode ? 'Editing on sheet' : 'Edit on sheet'}
+              {overlayMode ? t('dgd.editingOnSheet') : t('dgd.editOnSheet')}
             </button>
-            {generating && <span style={{ color: '#888', fontSize: 11, marginLeft: 4 }}>Updating…</span>}
+            {generating && <span style={{ color: '#888', fontSize: 11, marginLeft: 4 }}>{t('editor.updating')}</span>}
           </div>
           {previewBlob ? (
             <div ref={previewScrollRef} style={{ overflow: 'auto', flex: 1, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
@@ -616,7 +616,7 @@ export function DGDPage() {
               </Document>
             </div>
           ) : (
-            <div className="preview-loading">Generating preview…</div>
+            <div className="preview-loading">{t('editor.previewLoading')}</div>
           )}
         </div>
       </div>

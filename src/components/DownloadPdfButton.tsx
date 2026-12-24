@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { DownloadAuthorization } from '../lib/pdfQuota'
+import { useTranslation } from 'react-i18next'
 
 /**
  * PDF download button that charges the monthly document quota first.
@@ -12,7 +13,7 @@ export function DownloadPdfButton({
   authorize,
   onDownloaded,
   onRefused,
-  label = 'Download PDF',
+  label,
   style,
 }: {
   pdfUrl: string
@@ -24,6 +25,7 @@ export function DownloadPdfButton({
   label?: string
   style?: React.CSSProperties
 }) {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
 
   async function handleClick() {
@@ -32,7 +34,7 @@ export function DownloadPdfButton({
     try {
       const auth = await authorize()
       if (!auth.ok) {
-        onRefused?.(auth.message ?? 'Download not allowed')
+        onRefused?.(auth.message ?? t('docShell.downloadNotAllowed'))
         return
       }
       const link = document.createElement('a')
@@ -49,7 +51,7 @@ export function DownloadPdfButton({
 
   return (
     <button className="btn-download" onClick={handleClick} disabled={busy} style={style}>
-      {busy ? 'Preparing…' : label}
+      {busy ? t('docShell.preparing') : (label ?? t('docShell.downloadPdf'))}
     </button>
   )
 }

@@ -183,10 +183,10 @@ export function DocEditorShell<T>({
       <div className="topbar" style={{ background: accent || undefined }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Link to={demo ? '/demo' : '/my-awbs'} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>
-            {demo ? '← Todos los documentos' : '← Mis documentos'}
+            {demo ? t('docShell.allDocs') : t('docShell.myDocs')}
           </Link>
           <div>
-            <Link to="/my-awbs" style={{ color: '#fff', textDecoration: 'none' }} className="topbar-logo">✈ Documentos</Link>
+            <Link to="/my-awbs" style={{ color: '#fff', textDecoration: 'none' }} className="topbar-logo">{t('docShell.brand')}</Link>
             <div className="topbar-sub">{subtitle}</div>
           </div>
         </div>
@@ -197,7 +197,7 @@ export function DocEditorShell<T>({
                 Demo
               </span>
               <LangSwitcher />
-              <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>Crear cuenta gratis</Link>
+              <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>{t('docShell.createAccount')}</Link>
             </>
           ) : (
             <>
@@ -208,7 +208,7 @@ export function DocEditorShell<T>({
                 </span>
               )}
               <LangSwitcher />
-              <button className="btn-example" onClick={logout}>Cerrar sesión</button>
+              <button className="btn-example" onClick={logout}>{t('common.signOut')}</button>
             </>
           )}
         </div>
@@ -221,7 +221,7 @@ export function DocEditorShell<T>({
             {docsUsedThisMonth}/{docLimit} {t('editor.freeDocs')}
           </span>
         )}
-        {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>Generating…</span>}
+        {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{t('docShell.generating')}</span>}
         {(saveMsg || downloadMsg) && (
           <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12 }}>{downloadMsg ?? saveMsg}</span>
         )}
@@ -233,16 +233,16 @@ export function DocEditorShell<T>({
             disabled={saving}
             style={{ background: 'rgba(255,255,255,0.15)', fontWeight: 700 }}
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('common.saving') : t('common.save')}
           </button>
         )}
         {demo ? (
           <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>
-            Sign up to download PDF
+            {t('docShell.signUpToDownload')}
           </Link>
         ) : pdfUrl && (
           <button className="btn-download" onClick={handleDownload} disabled={downloading}>
-            {downloading ? 'Preparing…' : 'Download PDF'}
+            {downloading ? t('docShell.preparing') : t('docShell.downloadPdf')}
           </button>
         )}
       </div>
@@ -255,18 +255,18 @@ export function DocEditorShell<T>({
             {demo
               ? <Link to="/signup" className="btn-download"
                    style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px', textDecoration: 'none' }}>
-                  Sign up to download PDF
+                  {t('docShell.signUpToDownload')}
                 </Link>
               : pdfUrl
               ? <button className="btn-download" onClick={handleDownload} disabled={downloading}
                    style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px' }}>
-                  ↓ {downloading ? 'Preparing…' : 'Download PDF'}
+                  ↓ {downloading ? t('docShell.preparing') : t('docShell.downloadPdf')}
                 </button>
-              : <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, flex: 1, textAlign: 'center' }}>Generando PDF…</span>}
+              : <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, flex: 1, textAlign: 'center' }}>{t('docShell.generatingPdf')}</span>}
           </div>
         </div>
 
-        {showForm && <div className="resize-handle" onMouseDown={onDragStart} title="Drag to resize" />}
+        {showForm && <div className="resize-handle" onMouseDown={onDragStart} title={t('docShell.dragResize')} />}
 
         {/* ── PDF preview ── */}
         <div className="preview-panel">
@@ -274,7 +274,7 @@ export function DocEditorShell<T>({
             <button onClick={() => setZoom(z => Math.max(z - 0.1, 0.4))} style={{ background: '#444', border: 'none', color: '#fff', width: 26, height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 16 }}>−</button>
             <span style={{ color: '#ccc', fontSize: 12, minWidth: 40, textAlign: 'center' }}>{Math.round(zoom * 100)}%</span>
             <button onClick={() => setZoom(z => Math.min(z + 0.1, 2.5))} style={{ background: '#444', border: 'none', color: '#fff', width: 26, height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 16 }}>+</button>
-            <button onClick={() => setZoom(1.0)} style={{ background: '#333', border: 'none', color: '#aaa', padding: '0 8px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>Reset</button>
+            <button onClick={() => setZoom(1.0)} style={{ background: '#333', border: 'none', color: '#aaa', padding: '0 8px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11 }}>{t('editor.zoomReset')}</button>
             {toolbarExtra}
             {overlay && window.innerWidth >= 900 && (
               <>
@@ -282,17 +282,17 @@ export function DocEditorShell<T>({
                   onClick={() => setShowForm(v => !v)}
                   style={{ background: showForm ? '#555' : '#333', border: 'none', color: '#ddd', padding: '0 10px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11, marginLeft: 8 }}
                 >
-                  {showForm ? '☰ Ocultar formulario' : '☰ Abrir formulario'}
+                  {showForm ? t('docShell.hideForm') : t('docShell.showForm')}
                 </button>
                 <button
                   onClick={() => setOverlayMode(v => { if (v) setShowForm(true); return !v })}
                   style={{ background: overlayMode ? 'var(--red)' : '#333', border: 'none', color: '#fff', padding: '0 10px', height: 26, borderRadius: 4, cursor: 'pointer', fontSize: 11 }}
                 >
-                  {overlayMode ? '✎ Editando sobre el PDF' : '✎ Editar sobre el PDF'}
+                  {overlayMode ? t('docShell.editingOnPdf') : t('docShell.editOnPdf')}
                 </button>
               </>
             )}
-            {generating && <span style={{ color: '#888', fontSize: 11, marginLeft: 4 }}>Updating…</span>}
+            {generating && <span style={{ color: '#888', fontSize: 11, marginLeft: 4 }}>{t('editor.updating')}</span>}
           </div>
           {pdfBlob ? (
             <div style={{ overflow: 'auto', flex: 1, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
@@ -310,7 +310,7 @@ export function DocEditorShell<T>({
               </Document>
             </div>
           ) : (
-            <div className="preview-loading">Generating preview…</div>
+            <div className="preview-loading">{t('editor.previewLoading')}</div>
           )}
         </div>
       </div>

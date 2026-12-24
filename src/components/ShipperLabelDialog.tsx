@@ -1,7 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EditableSticker, blankEditable, stickerValues, suggestOverpackText } from '../lib/shipperLabel'
 import {
-  Align, FIELD_LABEL, LabelBlock, LabelDesign, blockId, cloneDesign,
+  Align, LabelBlock, LabelDesign, blockId, cloneDesign,
   defaultItemDesign, defaultOverpackDesign, designSize, renderDesign,
 } from '../lib/labelDesign'
 import {
@@ -39,6 +40,8 @@ export function ShipperLabelDialog({
   onPrintDirect: () => void
   printing: boolean
 }) {
+  // `t` is taken by the template loops below.
+  const { t: tr } = useTranslation()
   const [activeId, setActiveId] = useState<string | null>(null)
   const [blockSel, setBlockSel] = useState<string | null>(null)
   const [templates, setTemplates] = useState<LabelTemplate[]>([])
@@ -162,12 +165,12 @@ export function ShipperLabelDialog({
     onChange(labelsRef.current.map(l =>
       l.id !== active.id && kindOf(l) === kind ? { ...l, design: cloneDesign(active.design), templateId: active.templateId } : l,
     ))
-    setTplMsg('Diseño aplicado a todas las etiquetas de este tipo')
+    setTplMsg(tr('labelDialog.applied'))
   }
 
   async function saveAsNew() {
     const name = tplName.trim()
-    if (!name) { setTplMsg('Ponle un nombre a la plantilla'); return }
+    if (!name) { setTplMsg(tr('labelDialog.nameRequired')); return }
     setBusy(true)
     setTplMsg(null)
     try {
@@ -176,9 +179,9 @@ export function ShipperLabelDialog({
       patchLabel(active.id, { templateId: t.id })
       rememberTemplate(kind, t.id)
       setTplName('')
-      setTplMsg(`Plantilla "${name}" guardada`)
+      setTplMsg(tr('labelDialog.saved', { name }))
     } catch (e: any) {
-      setTplMsg(`No se pudo guardar: ${e?.message || e}`)
+      setTplMsg(tr('labelDialog.saveFailed', { error: e?.message || e }))
     }
     setBusy(false)
   }
@@ -191,25 +194,25 @@ export function ShipperLabelDialog({
     try {
       const saved = await saveLabelTemplate({ name: t.name, kind: t.kind, design: cloneDesign(active.design) }, t.id)
       setTemplates(prev => prev.map(x => (x.id === t.id ? saved : x)))
-      setTplMsg(`Plantilla "${t.name}" actualizada`)
+      setTplMsg(tr('labelDialog.updated', { name: t.name }))
     } catch (e: any) {
-      setTplMsg(`No se pudo guardar: ${e?.message || e}`)
+      setTplMsg(tr('labelDialog.saveFailed', { error: e?.message || e }))
     }
     setBusy(false)
   }
 
   async function removeTemplate() {
     const t = templates.find(x => x.id === active.templateId)
-    if (!t || !window.confirm(`¿Eliminar la plantilla "${t.name}"? Las etiquetas abiertas no cambian.`)) return
+    if (!t || !window.confirm(tr('labelDialog.confirmDelete', { name: t.name }))) return
     setBusy(true)
     try {
       await deleteLabelTemplate(t.id)
       setTemplates(prev => prev.filter(x => x.id !== t.id))
       patchLabel(active.id, { templateId: undefined })
       if (lastTemplateId(kind) === t.id) rememberTemplate(kind, null)
-      setTplMsg('Plantilla eliminada')
+      setTplMsg(tr('labelDialog.deleted'))
     } catch (e: any) {
-      setTplMsg(`No se pudo eliminar: ${e?.message || e}`)
+      setTplMsg(tr('labelDialog.deleteFailed', { error: e?.message || e }))
     }
     setBusy(false)
   }
@@ -231,11 +234,11 @@ export function ShipperLabelDialog({
     { key: 'shipper', label: 'Shipper', rows: 3 },
     { key: 'consignee', label: 'Consignee', rows: 3 },
     ...(active.overpack
-      ? [{ key: 'footer' as const, label: 'Texto inferior', rows: 4 }]
+      ? [{ key: 'footer' as const, label: tr('labelDialog.footer'), rows: 4 }]
       : [
-          { key: 'title' as const, label: 'Producto', rows: 2 },
+          { key: 'title' as const, label: tr('labelDialog.product'), rows: 2 },
           { key: 'un' as const, label: 'UN', rows: 1 },
-          { key: 'quantity' as const, label: 'Cantidad', rows: 2 },
+          { key: 'quantity' as const, label: tr('labelDialog.quantity'), rows: 2 },
         ]),
   ]
 
@@ -246,12 +249,12 @@ export function ShipperLabelDialog({
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Etiquetas"
+        aria-label={tr('labelDialog.ariaLabel')}
         style={{ maxWidth: 1240, width: '96vw', height: '94vh', maxHeight: '94vh' }}
       >
         <div className="form-dialog-title">
-          <span>Etiquetas 10×15</span>
-          <button type="button" className="form-dialog-close" onClick={onClose} aria-label="Cerrar">×</button>
+          <span>{tr('labelDialog.title')}</span>
+          <button type="button" className="form-dialog-close" onClick={onClose} aria-label={tr('labelDialog.close')}>×</button>
         </div>
 
         <div className="form-dialog-body" style={{ display: 'flex', gap: 0, padding: 0, background: '#eceae6', overflow: 'hidden', flex: 1, minHeight: 0 }}>
@@ -262,14 +265,14 @@ export function ShipperLabelDialog({
                 <div
                   onClick={() => { setActiveId(l.id); setBlockSel(null) }}
                   style={{ cursor: 'pointer', outline: l.id === active.id ? '3px solid var(--red)' : '1px solid #bbb', background: '#fff', opacity: l.selected ? 1 : 0.45 }}
-                  title="Editar esta etiqueta"
+                  title={tr('labelDialog.editThis')}
                 >
                   {ready && <StickerCanvas design={l.design} values={stickerValues(l)} width={170} />}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, marginTop: 4 }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
                     <input type="checkbox" checked={l.selected} onChange={e => patchLabel(l.id, { selected: e.target.checked })} />
-                    {l.overpack ? 'OVERPACK' : `Etiqueta ${i + 1}`}
+                    {l.overpack ? 'OVERPACK' : tr('labelDialog.labelN', { n: i + 1 })}
                   </label>
                   <button
                     type="button"
@@ -281,25 +284,25 @@ export function ShipperLabelDialog({
                     }}
                     disabled={labels.length === 1}
                     style={{ border: 0, background: 'none', color: '#999', cursor: 'pointer', fontSize: 14 }}
-                    aria-label="Quitar etiqueta"
+                    aria-label={tr('labelDialog.removeLabel')}
                   >×</button>
                 </div>
               </div>
             ))}
-            <button type="button" className="form-dialog-btn" onClick={() => addLabel(false)}>+ Etiqueta</button>
+            <button type="button" className="form-dialog-btn" onClick={() => addLabel(false)}>{tr('labelDialog.addLabel')}</button>
             <button type="button" className="form-dialog-btn" onClick={() => addLabel(true)}>+ OVERPACK</button>
           </div>
 
           {/* Canvas */}
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', padding: 14, gap: 10, overflowY: 'auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <button type="button" className="form-dialog-btn" onClick={addText}>+ Texto</button>
+              <button type="button" className="form-dialog-btn" onClick={addText}>{tr('labelDialog.addText')}</button>
               <span style={{ fontSize: 11, color: '#777', marginLeft: 'auto' }}>
-                Haz clic en un texto para cambiar su tamaño o alineación
+                {tr('labelDialog.clickHint')}
               </span>
             </div>
             {!ready ? (
-              <div style={{ color: '#777', textAlign: 'center', padding: 40 }}>Cargando…</div>
+              <div style={{ color: '#777', textAlign: 'center', padding: 40 }}>{tr('labelDialog.loading')}</div>
             ) : <DesignEditor
               design={active.design}
               values={stickerValues(active)}
@@ -311,30 +314,30 @@ export function ShipperLabelDialog({
 
           {/* Properties */}
           <div style={{ width: 300, flexShrink: 0, overflowY: 'auto', padding: 14, borderLeft: '1px solid #d8d5cf', background: '#f7f6f3', display: 'flex', flexDirection: 'column', gap: 16, fontSize: 12 }}>
-            <Panel title="Plantilla">
+            <Panel title={tr('labelDialog.template')}>
               <select
                 value={active.templateId || ''}
                 onChange={e => applyTemplate(e.target.value)}
                 style={inputStyle}
               >
-                <option value="">— Diseño original —</option>
+                <option value="">{tr('labelDialog.originalDesign')}</option>
                 {kindTemplates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {active.templateId && <button type="button" className="form-dialog-btn" disabled={busy} onClick={saveChanges}>Guardar cambios</button>}
-                {active.templateId && <button type="button" className="form-dialog-btn" disabled={busy} onClick={removeTemplate}>Eliminar</button>}
+                {active.templateId && <button type="button" className="form-dialog-btn" disabled={busy} onClick={saveChanges}>{tr('labelDialog.saveChanges')}</button>}
+                {active.templateId && <button type="button" className="form-dialog-btn" disabled={busy} onClick={removeTemplate}>{tr('labelDialog.delete')}</button>}
                 {labels.filter(l => kindOf(l) === kind).length > 1 && (
-                  <button type="button" className="form-dialog-btn" onClick={applyToAll}>Aplicar a todas</button>
+                  <button type="button" className="form-dialog-btn" onClick={applyToAll}>{tr('labelDialog.applyAll')}</button>
                 )}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <input value={tplName} onChange={e => setTplName(e.target.value)} placeholder="Nombre de plantilla nueva" style={{ ...inputStyle, flex: 1 }} />
-                <button type="button" className="form-dialog-btn" disabled={busy} onClick={saveAsNew}>Guardar</button>
+                <input value={tplName} onChange={e => setTplName(e.target.value)} placeholder={tr('labelDialog.newTemplateName')} style={{ ...inputStyle, flex: 1 }} />
+                <button type="button" className="form-dialog-btn" disabled={busy} onClick={saveAsNew}>{tr('labelDialog.save')}</button>
               </div>
               {tplMsg && <div style={{ color: '#555' }}>{tplMsg}</div>}
             </Panel>
 
-            <Panel title="Contenido de esta etiqueta">
+            <Panel title={tr('labelDialog.content')}>
               {contentFields.map(f => (
                 <Labeled key={f.key} label={f.label}>
                   <textarea
@@ -347,20 +350,20 @@ export function ShipperLabelDialog({
               ))}
             </Panel>
 
-            <Panel title="Texto seleccionado">
+            <Panel title={tr('labelDialog.selectedText')}>
               {!block ? (
                 <div style={{ color: '#777', lineHeight: 1.5 }}>
-                  Haz clic en un texto de la etiqueta para cambiar su tamaño o alineación. Arrástralo para moverlo.
+                  {tr('labelDialog.selectHint')}
                 </div>
               ) : (
                 <>
                   {block.field === 'text' && (
-                    <Labeled label="Texto">
+                    <Labeled label={tr('labelDialog.text')}>
                       <textarea rows={2} value={block.text || ''} onChange={e => patchBlock(block.id, { text: e.target.value })}
                         style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }} />
                     </Labeled>
                   )}
-                  <Labeled label="Tamaño de letra">
+                  <Labeled label={tr('labelDialog.fontSize')}>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                       <button type="button" className="form-dialog-btn" onClick={() => patchBlock(block.id, { size: clamp(block.size - 2, 12, 300) })}>A−</button>
                       <input type="number" min={12} max={300} value={block.size}
@@ -370,12 +373,12 @@ export function ShipperLabelDialog({
                       <span style={{ color: '#888' }}>{(block.size / 8).toFixed(1)} mm</span>
                     </div>
                   </Labeled>
-                  <Labeled label="Alineación">
+                  <Labeled label={tr('labelDialog.align')}>
                     <Seg<Align> value={block.align} onChange={v => patchBlock(block.id, { align: v })}
-                      options={[{ value: 'left', label: 'Izq.' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Der.' }]} />
+                      options={[{ value: 'left', label: tr('labelDialog.left') }, { value: 'center', label: tr('labelDialog.center') }, { value: 'right', label: tr('labelDialog.right') }]} />
                   </Labeled>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="form-dialog-btn" onClick={() => removeBlock(block.id)}>Eliminar texto</button>
+                    <button type="button" className="form-dialog-btn" onClick={() => removeBlock(block.id)}>{tr('labelDialog.deleteText')}</button>
                   </div>
                 </>
               )}
@@ -385,24 +388,24 @@ export function ShipperLabelDialog({
 
         <div className="form-dialog-actions" style={{ justifyContent: 'flex-end' }}>
           <span style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="form-dialog-btn" onClick={onClose}>Cancelar</button>
+            <button type="button" className="form-dialog-btn" onClick={onClose}>{tr('labelDialog.cancel')}</button>
             <button
               type="button"
               className="form-dialog-btn"
               onClick={onPrintDirect}
               disabled={!selectedCount || printing}
-              title="Envía ZPL directo a la Zebra sin diálogo. Requiere Zebra Browser Print y una impresora ZPL (no sirve con TLP 2844 EPL)."
+              title={tr('labelDialog.directHint')}
             >
-              Impresión directa
+              {tr('labelDialog.direct')}
             </button>
             <button
               type="button"
               className="form-dialog-btn primary"
               onClick={onPrint}
               disabled={!selectedCount || printing}
-              title="Abre el diálogo de impresión. Elige la Zebra y papel 10×15 cm (4×6 in)."
+              title={tr('labelDialog.printHint')}
             >
-              {printing ? 'Imprimiendo…' : `Imprimir ${selectedCount || ''}`}
+              {printing ? tr('labelDialog.printing') : tr('labelDialog.print', { count: selectedCount || '' })}
             </button>
           </span>
         </div>
@@ -423,6 +426,7 @@ function DesignEditor({ design, values, selected, onSelect, onBlock }: {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(600)
   const [overflow, setOverflow] = useState<Set<string>>(new Set())
+  const { t: tr } = useTranslation()
   const { w: DW, h: DH } = designSize(design)
 
   useLayoutEffect(() => {
@@ -477,7 +481,7 @@ function DesignEditor({ design, values, selected, onSelect, onBlock }: {
             <div
               key={b.id}
               onPointerDown={e => startDrag(e, b, 'move')}
-              title={`${FIELD_LABEL[b.field]}${over ? ' — el texto no cabe' : ''}`}
+              title={`${tr(`labelDialog.field.${b.field}`)}${over ? tr('labelDialog.tooShort') : ''}`}
               style={{
                 position: 'absolute', left: b.x * scale, top: b.y * scale, width: b.w * scale, height: b.h * scale,
                 border: isSel ? '2px solid #1f6feb' : over ? '2px dashed #d12' : '1px dashed rgba(0,0,0,0.18)',
@@ -496,7 +500,7 @@ function DesignEditor({ design, values, selected, onSelect, onBlock }: {
       </div>
       {overflow.size > 0 && (
         <div style={{ color: '#b00', fontSize: 12, textAlign: 'center', marginTop: 8 }}>
-          Hay texto que no cabe en su caja (marcado en rojo): agranda la caja o achica la letra.
+          {tr('labelDialog.overflow')}
         </div>
       )}
     </div>

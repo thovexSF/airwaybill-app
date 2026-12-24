@@ -5,6 +5,8 @@ import { PostHogProvider } from '@posthog/react'
 import { AuthProvider } from '../auth/AuthContext'
 import { posthogClient } from '../lib/analytics'
 import { EditorRoutes } from '../App'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 
 /**
  * Large dialog hosting a document editor over the hub. The editor runs in its
@@ -22,6 +24,7 @@ export function DocEditorModal({
   src: string
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -49,7 +52,7 @@ export function DocEditorModal({
       >
         <div className="form-dialog-title">
           <span>{title}</span>
-          <button type="button" className="form-dialog-close" onClick={onClose} aria-label="Cerrar">
+          <button type="button" className="form-dialog-close" onClick={onClose} aria-label={t('docShell.close')}>
             ×
           </button>
         </div>
@@ -58,7 +61,7 @@ export function DocEditorModal({
         </div>
         <div className="form-dialog-actions">
           <button type="button" className="form-dialog-btn" onClick={onClose}>
-            Cerrar
+            {t('docShell.close')}
           </button>
         </div>
       </div>
@@ -76,7 +79,7 @@ function InlineEditor({ path }: { path: string }) {
       <PostHogProvider client={posthogClient}>
         <AuthProvider>
           <MemoryRouter initialEntries={[path]}>
-            <Suspense fallback={<div className="hub-inline-editor-loading">Cargando editor…</div>}>
+            <Suspense fallback={<div className="hub-inline-editor-loading">{i18n.t('docShell.loadingEditor')}</div>}>
               <EditorRoutes />
             </Suspense>
           </MemoryRouter>

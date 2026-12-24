@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { DGDData, DGDItem } from '../types/dgd'
 import type { SignatureState } from '../lib/dgdSignature'
 import {
@@ -32,6 +33,7 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
   onLogoFile: (file: File) => void
   onClearLogo: () => void
 }) {
+  const { t } = useTranslation()
   const px = (v: number) => v * scale
   const box = (x: number, y: number, w: number, h: number): React.CSSProperties => ({
     position: 'absolute', left: px(x), top: px(y), width: px(w), height: px(h),
@@ -71,9 +73,9 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
     return (
       <>
         {cell(row, top, 'unIdNo', { ...at('unIdNo', 0), placeholder: hints ? 'UN1234' : undefined })}
-        {cell(row, top, 'properShippingName', { ...at('properShippingName', 1), placeholder: hints ? 'Proper shipping name' : undefined })}
-        {cell(row, top, 'classDivision', { x: COL[2] + 2, w: 17, line: true, placeholder: hints ? 'Cl.' : undefined })}
-        {cell(row, top, 'subsidiaryRisk', { x: COL[2] + 19, w: 17, line: true, placeholder: hints ? '(sub)' : undefined })}
+        {cell(row, top, 'properShippingName', { ...at('properShippingName', 1), placeholder: hints ? t('dgd.overlay.psn') : undefined })}
+        {cell(row, top, 'classDivision', { x: COL[2] + 2, w: 17, line: true, placeholder: hints ? t('dgd.overlay.cls') : undefined })}
+        {cell(row, top, 'subsidiaryRisk', { x: COL[2] + 19, w: 17, line: true, placeholder: hints ? t('dgd.overlay.sub') : undefined })}
         <select className="dgdo-in" aria-label="Packing group"
           style={{ ...box(COL[3] + 2, top - 1, COL[4] - COL[3] - 4, ROW_H - 9), ...font(CELL_SIZE, false), appearance: 'none' }}
           value={row?.item.packingGroup ?? ''}
@@ -81,11 +83,11 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
           <option value="">{hints ? 'PG' : ''}</option>
           <option value="I">I</option><option value="II">II</option><option value="III">III</option>
         </select>
-        {cell(row, top, 'quantity', { ...at('quantity', 4), placeholder: hints ? 'Qty and type of packaging' : undefined })}
+        {cell(row, top, 'quantity', { ...at('quantity', 4), placeholder: hints ? t('dgd.overlay.qty') : undefined })}
         {cell(row, top, 'packingInstruction', { ...at('packingInstruction', 5, 2, 3), placeholder: hints ? 'Y341' : undefined })}
         {cell(row, top, 'authorization', at('authorization', 6, 3, 15))}
         {row && (
-          <button type="button" className="dgdo-x" title="Remove line" aria-label="Remove line"
+          <button type="button" className="dgdo-x" title={t('dgd.overlay.removeLine')} aria-label={t('dgd.overlay.removeLine')}
             style={{ ...box(COL[7] - 11, top + 1, 9, 10), fontSize: px(9) }}
             onClick={() => onRemoveItem(row.item.id)}>×</button>
         )}
@@ -121,7 +123,7 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
           <textarea className="dgdo-in" aria-label="Consignee" style={{ ...box(53, 138, 236, 48), ...font(fitSize(data.consigneeNameAndAddress, FIELD_BOX.consignee)) }}
             value={data.consigneeNameAndAddress} onChange={e => onField({ consigneeNameAndAddress: e.target.value })} />
           <div
-            title="Clic para cambiar el logo. También puedes pegar una imagen."
+            title={t('dgd.overlay.logoHint')}
             tabIndex={0}
             onPaste={e => {
               const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/'))
@@ -138,7 +140,7 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onLogoFile(f) }} />
             </label>
             {logo && (
-              <button type="button" className="dgdo-x" title="Quitar logo" aria-label="Quitar logo"
+              <button type="button" className="dgdo-x" title={t('dgd.fields.logoRemoveTitle')} aria-label={t('dgd.fields.logoRemoveTitle')}
                 style={{ position: 'absolute', top: 0, right: 0, fontSize: px(10) }}
                 onMouseDown={e => e.preventDefault()}
                 onClick={e => { e.preventDefault(); e.stopPropagation(); onClearLogo() }}>×</button>
@@ -151,39 +153,39 @@ export function DGDOverlay({ data, scale, pageIndex, rows, isLastSheet, onField,
             value={data.airportOfDestination} onChange={e => onField({ airportOfDestination: e.target.value.toUpperCase() })} />
 
           {[
-            [PASSENGER_BOX, 'Passenger and Cargo Aircraft', () => onField({ shipmentType: 'passenger_and_cargo' })],
-            [CARGO_ONLY_BOX, 'Cargo Aircraft Only', () => onField({ shipmentType: 'cargo_only' })],
-            [NON_RADIOACTIVE_BOX, 'Non-radioactive', () => onField({ isRadioactive: false })],
-            [RADIOACTIVE_BOX, 'Radioactive', () => onField({ isRadioactive: true })],
+            [PASSENGER_BOX, t('dgd.fields.passengerCargo'), () => onField({ shipmentType: 'passenger_and_cargo' })],
+            [CARGO_ONLY_BOX, t('dgd.fields.cargoOnly'), () => onField({ shipmentType: 'cargo_only' })],
+            [NON_RADIOACTIVE_BOX, t('dgd.fields.nonRadioactive'), () => onField({ isRadioactive: false })],
+            [RADIOACTIVE_BOX, t('dgd.fields.radioactive'), () => onField({ isRadioactive: true })],
           ].map(([b, title, onClick], i) => {
             const [x1, y1, x2, y2] = b as number[]
-            return <button key={i} type="button" className="dgdo-opt" title={`${title} — click to select`} aria-label={title as string}
+            return <button key={i} type="button" className="dgdo-opt" title={t('dgd.overlay.clickToSelect', { title })} aria-label={title as string}
               style={box(x1, y1, x2 - x1, y2 - y1)} onClick={onClick as () => void} />
           })}
 
           <textarea className="dgdo-in" aria-label="Additional handling information" style={{ ...box(53, 632, 500, 25), ...font(fitSize(data.additionalHandling, FIELD_BOX.handling), false) }}
             value={data.additionalHandling} onChange={e => onField({ additionalHandling: e.target.value })} />
 
-          <input className="dgdo-in" aria-label="Name of signatory" placeholder="Name" style={{ ...line(359, 693, 92, 8.5), ...font(fitSize(data.signatoryName, { width: 89, height: 10.5, size: 8.5 })) }}
+          <input className="dgdo-in" aria-label={t('dgd.fields.signatory')} placeholder={t('dgd.overlay.name')} style={{ ...line(359, 693, 92, 8.5), ...font(fitSize(data.signatoryName, { width: 89, height: 10.5, size: 8.5 })) }}
             value={data.signatoryName} onChange={e => onField({ signatoryName: e.target.value })} />
-          <input className="dgdo-in" aria-label="Title" placeholder="Title" style={{ ...line(454, 693, 103, 8.5), ...font(fitSize(data.signatoryTitle, { width: 100, height: 10.5, size: 8.5 })) }}
+          <input className="dgdo-in" aria-label={t('dgd.fields.title')} placeholder={t('dgd.fields.title')} style={{ ...line(454, 693, 103, 8.5), ...font(fitSize(data.signatoryTitle, { width: 100, height: 10.5, size: 8.5 })) }}
             value={data.signatoryTitle} onChange={e => onField({ signatoryTitle: e.target.value })} />
           {signature === 'valid' ? (
-            <button type="button" className="dgdo-x" title="Remove signature" aria-label="Remove signature"
+            <button type="button" className="dgdo-x" title={t('dgd.overlay.removeSignature')} aria-label={t('dgd.overlay.removeSignature')}
               style={{ ...box(SIGNATURE_BOX[0] + SIGNATURE_BOX[2] - 6, SIGNATURE_BOX[1] - 3, 10, 10), fontSize: px(10), opacity: 0.6 }}
               onClick={onClearSignature}>×</button>
           ) : hasProfileSignature ? (
-            <button type="button" className="dgdo-sign" title="Stamp your signature on this declaration" aria-label="Sign"
+            <button type="button" className="dgdo-sign" title={t('dgd.overlay.signTitle')} aria-label={t('dgd.overlay.sign')}
               style={{ ...box(SIGNATURE_BOX[0] - 2, SIGNATURE_BOX[1] - 2, SIGNATURE_BOX[2] + 4, SIGNATURE_BOX[3] + 12), fontSize: px(7) }}
               onClick={onSign}>
-              {signature === 'modified' ? 'Changed after signing — click to sign again' : 'Click to sign'}
+              {signature === 'modified' ? t('dgd.overlay.signAgain') : t('dgd.overlay.clickToSign')}
             </button>
           ) : (
-            <div title="Upload your signature in Settings" style={{ ...box(SIGNATURE_BOX[0] - 2, SIGNATURE_BOX[1] + 6, SIGNATURE_BOX[2] + 4, 22), fontSize: px(6), color: 'rgba(0,0,0,0.35)', fontFamily: 'Helvetica, Arial, sans-serif', lineHeight: 1.2 }}>
-              No signature saved. Upload one in Settings.
+            <div title={t('dgd.overlay.uploadSignatureTitle')} style={{ ...box(SIGNATURE_BOX[0] - 2, SIGNATURE_BOX[1] + 6, SIGNATURE_BOX[2] + 4, 22), fontSize: px(6), color: 'rgba(0,0,0,0.35)', fontFamily: 'Helvetica, Arial, sans-serif', lineHeight: 1.2 }}>
+              {t('dgd.overlay.noSignature')}
             </div>
           )}
-          <input className="dgdo-in" aria-label="Date" placeholder="Date" style={{ ...line(456, 709, 101, 9), ...font(9) }}
+          <input className="dgdo-in" aria-label={t('dgd.fields.date')} placeholder={t('dgd.fields.date')} style={{ ...line(456, 709, 101, 9), ...font(9) }}
             value={data.signatureDate} onChange={e => onField({ signatureDate: e.target.value })} />
         </>
       )}
