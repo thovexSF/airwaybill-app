@@ -1,6 +1,8 @@
 import React, { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { LandingPage } from './pages/LandingPage'
+import { useTranslation } from 'react-i18next'
+import { SALES_EMAIL } from './data/plans'
 const EditorPage = lazy(() => import('./pages/EditorPage').then(m => ({ default: m.EditorPage })))
 const SignupPage = lazy(() => import('./pages/SignupPage').then(m => ({ default: m.SignupPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })))
@@ -130,7 +132,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/contact" element={<ComingSoon title="Contact Sales" />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refunds" element={<RefundsPage />} />
@@ -141,13 +143,15 @@ export default function App() {
   )
 }
 
-function ComingSoon({ title }: { title: string }) {
+function ContactPage() {
+  const { t } = useTranslation()
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui', gap: 16 }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui', gap: 16, padding: 24, textAlign: 'center' }}>
       <div style={{ fontSize: 48 }}>✈</div>
-      <h1 style={{ fontSize: 28, fontWeight: 800 }}>{title}</h1>
-      <p style={{ color: '#666' }}>Coming soon.</p>
-      <a href="/" style={{ marginTop: 8, background: '#8B0000', color: '#fff', padding: '10px 24px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>← Back to Home</a>
+      <h1 style={{ fontSize: 28, fontWeight: 800 }}>{t('landing.footer.contact')}</h1>
+      <p style={{ color: '#666' }}>{t('pricing.enterprise')}</p>
+      <a href={`mailto:${SALES_EMAIL}`} style={{ fontSize: 18, fontWeight: 700, color: '#8B0000' }}>{SALES_EMAIL}</a>
+      <a href="/" style={{ marginTop: 8, background: '#8B0000', color: '#fff', padding: '10px 24px', borderRadius: 6, fontWeight: 600, fontSize: 14 }}>{t('common.home')}</a>
     </div>
   )
 }

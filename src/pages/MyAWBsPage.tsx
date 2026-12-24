@@ -411,7 +411,7 @@ export function MyAWBsPage() {
             {plan !== 'free' && <span className="hub-bar-plan">{plan}</span>}
             {(plan === 'free' || plan === 'starter') && (
               <Link to="/pricing" className="hub-bar-upgrade">
-                {plan === 'starter' ? 'Upgrade to Pro' : t('common.upgrade')}
+                {plan === 'starter' ? t('pricing.upgradeTo', { name: 'Pro' }) : t('common.upgrade')}
               </Link>
             )}
           </div>

@@ -229,8 +229,11 @@ wholesale rather than your own measurements — see `docs/iata-reference/README.
   `feedbackService`, `paddleService`); `documentService.ts` is the generic
   replacement used by every document type ported from `b2b`.
   `src/lib/usePlan.ts` reads the user's plan/usage from Supabase and
-  `src/lib/pdfQuota.ts` enforces the free-tier limit of 10 document PDF
-  downloads per month, shared across every document type.
+  `src/lib/pdfQuota.ts` enforces the free-tier limit of 10 documents in
+  total (not per month), shared across every document type; past it PDFs
+  carry the DRAFT watermark. It runs in the browser, so it is not tamper-proof.
+  Plans on sale are Free and Pro (`src/data/plans.ts`); `starter` and
+  `enterprise` remain valid for existing organizations.
 - `src/auth/` — `AuthContext` (Supabase session) + `ProtectedRoute` gate used
   in `App.tsx`.
 - `src/i18n/` — `react-i18next` setup; `en.ts`/`es.ts` hold the translation

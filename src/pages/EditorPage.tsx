@@ -382,13 +382,8 @@ export function EditorPage() {
           {(plan === 'free' || plan === 'starter') && (
             <div style={{ position: 'relative' }} className="plan-badge-wrap">
               <Link to="/pricing" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-                {plan === 'starter' ? 'Upgrade to Pro' : t('common.upgrade')}
+                {plan === 'starter' ? t('pricing.upgradeTo', { name: 'Pro' }) : t('common.upgrade')}
               </Link>
-              {plan === 'starter' && (
-                <div className="plan-downgrade-tooltip">
-                  <Link to="/pricing">or Downgrade</Link>
-                </div>
-              )}
             </div>
           )}
           <LangSwitcher />

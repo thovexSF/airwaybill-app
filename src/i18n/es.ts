@@ -43,10 +43,22 @@ const es = {
     },
     finalCta: {
       title: '¿Listo para modernizar tu documentación de carga aérea?',
-      sub: 'Únete a los agentes de carga del mundo que migraron del software de escritorio a Airwaybill App.',
+      sub: 'Deja el software de escritorio: crea, guarda e imprime tus documentos desde el navegador.',
       cta: 'Empieza gratis — sin tarjeta de crédito →',
     },
-    proof: 'La confianza de los agentes de carga en todo el mundo',
+    featureList: [
+      { icon: '📄', title: 'Formato IATA', desc: 'La AWB se imprime sobre la hoja IATA en blanco (Resolución 600a), con las condiciones del contrato al reverso y sus 8 copias.' },
+      { icon: '⚡', title: 'Vista previa en vivo', desc: 'Escribes directo sobre el documento y ves cómo va a quedar impreso.' },
+      { icon: '☁️', title: 'En la nube', desc: 'Tus documentos guardados y disponibles desde cualquier computador. Nada que instalar.' },
+      { icon: '📦', title: 'Todos los documentos', desc: 'MAWB, HAWB, DGD, manifiesto, etiquetas, B/L, IMO, proforma y mensajes FWB/FHL en un solo lugar.' },
+      { icon: '✅', title: 'Dígito verificador', desc: 'Valida el número de AWB antes de que el error llegue a la aerolínea.' },
+      { icon: '📨', title: 'eAWB', desc: 'Genera el mensaje FWB desde la misma AWB para operar sin papel con las aerolíneas.' },
+    ],
+    stepList: [
+      { num: '01', title: 'Completa el formulario', desc: 'Shipper, consignatario, ruta y carga; tus datos de empresa se llenan solos.' },
+      { num: '02', title: 'Revisa en vivo', desc: 'El documento se dibuja mientras escribes, tal como se imprime.' },
+      { num: '03', title: 'Descarga o imprime', desc: 'PDF listo para imprimir o enviar a la aerolínea, al agente o a aduana.' },
+    ],
     mock: {
       air: 'Aéreo',
       maritime: 'Marítimo',
@@ -62,7 +74,9 @@ const es = {
       privacy: 'Política de privacidad',
       terms: 'Términos de servicio',
       refunds: 'Política de reembolso',
-      copyright: '© 2025 Thovex Software Factory. Todos los derechos reservados.',
+      copyright: '© {{year}} Thovex Software Factory. Todos los derechos reservados.',
+      tagline: 'Documentos de carga aérea y marítima, desde el navegador.',
+      builtFor: 'Hecho sobre la Resolución 600a de IATA',
     },
   },
 
@@ -219,6 +233,37 @@ const es = {
     upgrade: 'Actualizar a',
     trial: 'Cancela cuando quieras · Pagos procesados por',
     opening: 'Abriendo checkout...',
+    popular: 'Recomendado',
+    yourPlan: '✓ TU PLAN',
+    currentPlanBtn: '✓ Plan actual',
+    processing: 'Procesando…',
+    cancelSub: 'Cancelar suscripción',
+    upgradeTo: 'Cambiar a {{name}}',
+    confirmCancel: '¿Seguro que quieres cancelar tu suscripción? Mantienes el acceso hasta el final del período pagado.',
+    cancelled: 'Suscripción cancelada. Mantienes el acceso hasta el final del período pagado.',
+    changed: 'Plan cambiado a {{name}}. Tu cuenta se actualizará en unos segundos.',
+    renews: 'Se renueva el {{date}}',
+    cancels: '⚠ Se cancela el {{date}}',
+    enterprise: '¿Necesitas API, varias empresas o un volumen grande?',
+    documents: 'Documentos',
+    contactUs: 'Escríbenos',
+  },
+
+  plans: {
+    free: {
+      name: 'Free', price: '$0', period: 'para siempre',
+      description: 'Prueba la app con documentos reales',
+      features: ['10 documentos sin marca de agua', 'Todos los tipos de documento', 'Guarda y edita tus documentos', 'Después de los 10, el PDF sale con marca DRAFT'],
+      cta: 'Empezar gratis',
+    },
+    pro: {
+      name: 'Pro', price: '$18', period: 'al mes',
+      description: 'Para agentes de carga activos',
+      features: ['Documentos ilimitados sin marca de agua', 'Todos los tipos de documento', 'Logo de tu empresa en los documentos', 'Mensajes eAWB (FWB/FHL)', 'Soporte por email'],
+      cta: 'Suscribirse',
+    },
+    starter: { name: 'Starter' },
+    enterprise: { name: 'Enterprise' },
   },
 
   // Settings
@@ -268,7 +313,7 @@ const es = {
   demo: {
     banner: 'Demo — previsualiza y edita con watermark DRAFT. Regístrate gratis para 10 documentos sin marca de agua.',
     signupCta: 'Crear cuenta gratis',
-    downloadCta: 'Registrate para descargar PDF',
+    downloadCta: 'Regístrate para descargar el PDF',
     sub: 'Demo en vivo — sin registrarte',
     pickTitle: 'Elige un documento para probar',
     pickSub: 'Todos los tipos de documento, gratis y sin cuenta. Regístrate cuando quieras descargar.',
@@ -287,8 +332,8 @@ const es = {
     sending: 'Enviando...',
     thanks: '¡Enviado! El creador lo lee personalmente en Telegram.',
     errors: {
-      too_short: 'Escribí al menos unas palabras.',
-      send_failed: 'No se pudo enviar ahora. Probá de nuevo en un momento.',
+      too_short: 'Escribe al menos unas palabras.',
+      send_failed: 'No se pudo enviar ahora. Intenta de nuevo en un momento.',
     },
   },
   copies: {

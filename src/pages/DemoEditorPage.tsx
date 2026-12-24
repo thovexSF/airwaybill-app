@@ -144,7 +144,7 @@ export function DemoEditorPage() {
 
       <div className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Link to="/demo" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>← All documents</Link>
+          <Link to="/demo" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{t('docShell.allDocs')}</Link>
           <div>
             <Link to="/" style={{ color: '#fff', textDecoration: 'none' }} className="topbar-logo">✈ AIRWAYBILL APP</Link>
             <div className="topbar-sub">{t('demo.sub')}</div>

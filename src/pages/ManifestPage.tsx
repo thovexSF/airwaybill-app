@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { pdf } from '@react-pdf/renderer'
 import { Document, Page } from 'react-pdf'
 import '../lib/pdfWorker'
@@ -42,6 +43,7 @@ function Row({ children }: { children: React.ReactNode }) {
 }
 
 export function ManifestPage() {
+  const { t } = useTranslation()
   const { user, logout, orgName } = useAuth()
   const { plan } = usePlan()
   const quota = usePdfDownloadGuard()
@@ -165,7 +167,7 @@ export function ManifestPage() {
       {/* Topbar */}
       <div className="topbar" style={{ background: '#1a3a5c' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Link to={demo ? '/demo' : '/my-awbs'} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{demo ? '← All documents' : '← My Docs'}</Link>
+          <Link to={demo ? '/demo' : '/my-awbs'} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{demo ? t('docShell.allDocs') : t('docShell.myDocs')}</Link>
           <div>
             <Link to="/" style={{ color: '#fff', textDecoration: 'none' }} className="topbar-logo">✈ AIRWAYBILL APP</Link>
             <div className="topbar-sub">Air Cargo Manifest</div>
@@ -209,7 +211,7 @@ export function ManifestPage() {
           </button>
         )}
         {demo ? (
-          <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>Sign up to download PDF</Link>
+          <Link to="/signup" className="btn-download" style={{ textDecoration: 'none' }}>{t('docShell.signUpToDownload')}</Link>
         ) : pdfUrl && (
           <DownloadPdfButton
             pdfUrl={pdfUrl}
@@ -299,7 +301,7 @@ export function ManifestPage() {
           {/* Mobile-only: sticky download bar */}
           <div className="mobile-pdf-strip">
             {demo
-              ? <Link to="/signup" className="btn-download" style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px', textDecoration: 'none' }}>Sign up to download PDF</Link>
+              ? <Link to="/signup" className="btn-download" style={{ flex: 1, justifyContent: 'center', fontSize: 15, padding: '10px 16px', textDecoration: 'none' }}>{t('docShell.signUpToDownload')}</Link>
               : pdfUrl
               ? <DownloadPdfButton
                   pdfUrl={pdfUrl}

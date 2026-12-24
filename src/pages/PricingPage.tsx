@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { usePlan } from '../lib/usePlan'
 import { openCheckout } from '../lib/paddleService'
-import { PLANS, PRICE_IDS } from '../data/plans'
+import { PLANS, PRICE_IDS, SALES_EMAIL } from '../data/plans'
 import { LangSwitcher } from '../components/LangSwitcher'
 import { supabase } from '../lib/supabase'
 import { usePostHog } from '@posthog/react'
 
 export function PricingPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const posthog = usePostHog()
   const { user, logout, orgName } = useAuth()
   const { plan: currentPlan, orgId } = usePlan()
@@ -33,6 +33,9 @@ export function PricingPage() {
 
   async function handleUpgrade(planId: string, priceId: string) {
     if (!user || !orgId) { navigate('/signup'); return }
+    // A paying org changes its existing subscription; a second checkout would leave
+    // two live subscriptions billing in parallel.
+    if (currentPlan !== 'free') return handleChange(planId, priceId)
     setLoading(planId)
     setError(null)
     try {
@@ -61,16 +64,14 @@ export function PricingPage() {
     return data
   }
 
-  async function handleDowngrade(planId: string, priceId?: string) {
-    if (!confirm(`Are you sure you want to downgrade to ${planId}? This will take effect immediately.`)) return
+  async function handleChange(planId: string, priceId: string) {
     setLoading(planId)
     setError(null)
     setSuccessMsg(null)
     try {
       await callUpdatePlan('change', priceId)
-      ;(window as any).clarity?.('event', 'plan_downgraded')
-      posthog?.capture('plan_downgraded', { to_plan: planId, from_plan: currentPlan })
-      setSuccessMsg(`Plan changed to ${planId}. Your account will update shortly.`)
+      posthog?.capture('plan_changed', { to_plan: planId, from_plan: currentPlan })
+      setSuccessMsg(t('pricing.changed', { name: t(`plans.${planId}.name`) }))
       setTimeout(() => setSuccessMsg(null), 6000)
     } catch (e: any) {
       setError(e.message)
@@ -79,7 +80,7 @@ export function PricingPage() {
   }
 
   async function handleCancel() {
-    if (!confirm('Are you sure you want to cancel your subscription? You will keep access until the end of your current billing period.')) return
+    if (!confirm(t('pricing.confirmCancel'))) return
     setLoading('free')
     setError(null)
     setSuccessMsg(null)
@@ -87,7 +88,7 @@ export function PricingPage() {
       await callUpdatePlan('cancel')
       ;(window as any).clarity?.('event', 'subscription_cancelled')
       posthog?.capture('subscription_cancelled', { plan: currentPlan })
-      setSuccessMsg('Subscription cancelled. You will keep access until the end of your billing period.')
+      setSuccessMsg(t('pricing.cancelled'))
       setTimeout(() => setSuccessMsg(null), 8000)
     } catch (e: any) {
       setError(e.message)
@@ -95,17 +96,20 @@ export function PricingPage() {
     setLoading(null)
   }
 
+  const fmtDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(i18n.language === 'es' ? 'es-CL' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+
   return (
     <div style={{ minHeight: '100vh', background: '#f4f4f4', fontFamily: 'Segoe UI, system-ui, sans-serif' }}>
       {/* Topbar */}
       <div style={{ background: 'var(--red)', color: '#fff', padding: '0 24px', height: 52, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Link to="/" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, textDecoration: 'none' }}>← Home</Link>
+          <Link to="/" style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, textDecoration: 'none' }}>{t('common.home')}</Link>
           <Link to="/" style={{ fontWeight: 800, fontSize: 16, color: '#fff', textDecoration: 'none' }}>✈ AIRWAYBILL APP</Link>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {user && <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>{orgName ?? user.email}</span>}
-          <Link to="/my-awbs" style={{ color: '#fff', fontSize: 13, textDecoration: 'none' }}>Documentos</Link>
+          <Link to="/my-awbs" style={{ color: '#fff', fontSize: 13, textDecoration: 'none' }}>{t('pricing.documents')}</Link>
           {user && <Link to="/editor" style={{ color: '#fff', fontSize: 13, textDecoration: 'none' }}>Editor</Link>}
           {user && <Link to="/settings" style={{ color: '#fff', fontSize: 13, textDecoration: 'none' }}>{t('common.settings')}</Link>}
           <LangSwitcher />
@@ -121,14 +125,14 @@ export function PricingPage() {
         {user ? (
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
             <p style={{ color: '#666' }}>
-              {t('pricing.currentPlan')}: <strong style={{ textTransform: 'capitalize', color: 'var(--red)' }}>{currentPlan}</strong>
+              {t('pricing.currentPlan')}: <strong style={{ color: 'var(--red)' }}>{t(`plans.${currentPlan}.name`)}</strong>
             </p>
             {subInfo && (
               <p style={{ fontSize: 13, color: '#888', marginTop: 4 }}>
                 {subInfo.scheduledChange?.action === 'cancel'
-                  ? `⚠ Cancels on ${new Date(subInfo.scheduledChange.effective_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                  ? t('pricing.cancels', { date: fmtDate(subInfo.scheduledChange.effective_at) })
                   : subInfo.nextBilledAt
-                    ? `Renews on ${new Date(subInfo.nextBilledAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                    ? t('pricing.renews', { date: fmtDate(subInfo.nextBilledAt) })
                     : null
                 }
               </p>
@@ -149,13 +153,16 @@ export function PricingPage() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20 }}>
-          {PLANS.map((p, i) => {
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20, maxWidth: 720, margin: '0 auto' }}>
+          {PLANS.map((p) => {
             const isCurrent = user && currentPlan === p.id
-            const isUpgrade = user && i > currentIndex
-            const isDowngrade = user && i < currentIndex && currentPlan !== 'free'
-            const isFreeCancel = user && p.id === 'free' && currentPlan !== 'free'
+            // Enterprise is a manual deal: no self-serve changes from here.
+            const isUpgrade = user && currentPlan !== 'enterprise' && planOrder.indexOf(p.id) > currentIndex
+            const isFreeCancel = user && p.id === 'free' && currentPlan !== 'free' && currentPlan !== 'enterprise'
             const priceId = PRICE_IDS[p.id]
+            const name = t(`plans.${p.id}.name`)
+            const cta = t(`plans.${p.id}.cta`)
+            const features = t(`plans.${p.id}.features`, { returnObjects: true }) as string[]
 
             return (
               <div key={p.id} style={{
@@ -166,22 +173,22 @@ export function PricingPage() {
                 display: 'flex', flexDirection: 'column',
               }}>
                 {p.highlight && !isCurrent && (
-                  <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: 'var(--red)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 12px', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                    MOST POPULAR
+                  <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: 'var(--red)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 12px', borderRadius: 20, whiteSpace: 'nowrap', textTransform: 'uppercase' }}>
+                    {t('pricing.popular')}
                   </div>
                 )}
                 {isCurrent && (
                   <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#2a7a2a', color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 12px', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                    ✓ YOUR PLAN
+                    {t('pricing.yourPlan')}
                   </div>
                 )}
 
-                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#888', letterSpacing: 1 }}>{p.name}</div>
-                <div style={{ fontSize: 34, fontWeight: 800, margin: '8px 0 2px' }}>{p.priceDisplay}</div>
-                <div style={{ fontSize: 13, color: '#888', marginBottom: 4, minHeight: 20 }}>{p.period ? `/${p.period}` : ''}</div>
-                <div style={{ fontSize: 12, color: '#999', marginBottom: 20, minHeight: 32 }}>{p.description}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#888', letterSpacing: 1 }}>{name}</div>
+                <div style={{ fontSize: 34, fontWeight: 800, margin: '8px 0 2px' }}>{t(`plans.${p.id}.price`)}</div>
+                <div style={{ fontSize: 13, color: '#888', marginBottom: 4, minHeight: 20 }}>/{t(`plans.${p.id}.period`)}</div>
+                <div style={{ fontSize: 12, color: '#999', marginBottom: 20, minHeight: 32 }}>{t(`plans.${p.id}.description`)}</div>
                 <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-                  {p.features.map(f => (
+                  {features.map(f => (
                     <li key={f} style={{ fontSize: 13, display: 'flex', gap: 8 }}>
                       <span style={{ color: isCurrent ? '#2a7a2a' : 'var(--red)', fontWeight: 700, flexShrink: 0 }}>✓</span> {f}
                     </li>
@@ -191,33 +198,17 @@ export function PricingPage() {
                 {/* ── CTA button logic ── */}
                 {isCurrent ? (
                   <div style={{ textAlign: 'center', padding: '10px 0', fontSize: 13, fontWeight: 700, color: '#2a7a2a', background: '#f0faf0', borderRadius: 8 }}>
-                    ✓ Current plan
+                    {t('pricing.currentPlanBtn')}
                   </div>
 
                 ) : isFreeCancel ? (
-                  // Free card when user is on paid plan → Cancel subscription
                   <button
                     onClick={handleCancel}
                     disabled={loading === 'free'}
                     style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: '1px solid #ddd', cursor: 'pointer', background: '#fff', color: '#888', fontWeight: 600, fontSize: 13 }}
                   >
-                    {loading === 'free' ? 'Processing…' : 'Cancel subscription'}
+                    {loading === 'free' ? t('pricing.processing') : t('pricing.cancelSub')}
                   </button>
-
-                ) : isDowngrade && priceId ? (
-                  // Lower paid plan → Downgrade button
-                  <button
-                    onClick={() => handleDowngrade(p.id, priceId)}
-                    disabled={loading === p.id}
-                    style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: '1px solid #ddd', cursor: 'pointer', background: '#fff', color: '#555', fontWeight: 600, fontSize: 13 }}
-                  >
-                    {loading === p.id ? 'Processing…' : `Downgrade to ${p.name}`}
-                  </button>
-
-                ) : isUpgrade && p.ctaLink ? (
-                  <Link to={p.ctaLink} style={{ display: 'block', textAlign: 'center', padding: '10px 0', borderRadius: 8, background: '#f4f0f0', color: '#333', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-                    {p.cta}
-                  </Link>
 
                 ) : isUpgrade && priceId ? (
                   <button
@@ -225,17 +216,12 @@ export function PricingPage() {
                     disabled={loading === p.id}
                     style={{ width: '100%', padding: '10px 0', borderRadius: 8, border: 'none', cursor: 'pointer', background: p.highlight ? 'var(--red)' : '#f4f0f0', color: p.highlight ? '#fff' : '#333', fontWeight: 700, fontSize: 14 }}
                   >
-                    {loading === p.id ? t('pricing.opening') : `Upgrade to ${p.name}`}
+                    {loading === p.id ? t('pricing.opening') : t('pricing.upgradeTo', { name })}
                   </button>
 
-                ) : !user && p.ctaLink ? (
-                  <Link to={p.ctaLink} style={{ display: 'block', textAlign: 'center', padding: '10px 0', borderRadius: 8, background: p.highlight ? 'var(--red)' : '#f4f0f0', color: p.highlight ? '#fff' : '#333', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-                    {p.cta}
-                  </Link>
-
-                ) : !user && priceId ? (
-                  <Link to="/signup" style={{ display: 'block', textAlign: 'center', padding: '10px 0', borderRadius: 8, background: p.highlight ? 'var(--red)' : '#f4f0f0', color: p.highlight ? '#fff' : '#333', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-                    {p.cta}
+                ) : !user ? (
+                  <Link to={p.ctaLink ?? '/signup'} style={{ display: 'block', textAlign: 'center', padding: '10px 0', borderRadius: 8, background: p.highlight ? 'var(--red)' : '#f4f0f0', color: p.highlight ? '#fff' : '#333', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+                    {cta}
                   </Link>
 
                 ) : null}
@@ -244,7 +230,10 @@ export function PricingPage() {
           })}
         </div>
 
-        <p style={{ textAlign: 'center', marginTop: 32, fontSize: 13, color: '#888' }}>
+        <p style={{ textAlign: 'center', marginTop: 32, fontSize: 14, color: '#555' }}>
+          {t('pricing.enterprise')} <a href={`mailto:${SALES_EMAIL}`} style={{ color: 'var(--red)', fontWeight: 700 }}>{t('pricing.contactUs')}</a>
+        </p>
+        <p style={{ textAlign: 'center', marginTop: 12, fontSize: 13, color: '#888' }}>
           {t('pricing.trial')}{' '}
           <a href="https://paddle.com" target="_blank" rel="noopener noreferrer" style={{ color: '#888' }}>Paddle</a>
         </p>

@@ -2,55 +2,20 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
-import { PLANS } from '../data/plans'
+import { PLANS, SALES_EMAIL } from '../data/plans'
 import { DOC_CATEGORIES, DOC_TYPES } from '../lib/docTypes'
 import './LandingPage.css'
 import { LangSwitcher } from '../components/LangSwitcher'
 
-const FEATURES = [
-  {
-    icon: '📄',
-    title: 'IATA-Compliant PDFs',
-    desc: 'Generate Air Waybills that meet IATA Resolution 600a standards. Accepted by airlines and freight forwarders worldwide.',
-  },
-  {
-    icon: '⚡',
-    title: 'Real-Time Preview',
-    desc: 'See your AWB update live as you type. No more blind editing — what you see is exactly what prints.',
-  },
-  {
-    icon: '☁️',
-    title: 'Cloud-Based',
-    desc: 'Access your AWBs from any device, anywhere. No software to install, no updates to manage.',
-  },
-  {
-    icon: '🔒',
-    title: 'Secure & Private',
-    desc: 'Your shipment data stays yours. Enterprise-grade encryption, SOC 2 compliant infrastructure.',
-  },
-  {
-    icon: '📦',
-    title: 'All Document Types',
-    desc: 'AWB, House AWB, Dangerous Goods Declaration, Cargo Labels, and Flight Manifests — all in one place.',
-  },
-  {
-    icon: '✅',
-    title: 'IATA Check Digit Validation',
-    desc: 'Automatic AWB number validation prevents costly errors before they reach the airline.',
-  },
-]
-
-const STEPS = [
-  { num: '01', title: 'Fill the form', desc: 'Enter shipper, consignee, routing, and cargo details in our structured form.' },
-  { num: '02', title: 'Preview live', desc: 'See the AWB render in real time — exactly as it will look when printed or sent.' },
-  { num: '03', title: 'Download & send', desc: 'Export a print-ready PDF. Share directly with airlines, agents, or customs.' },
-]
-
+type Feature = { icon: string; title: string; desc: string }
+type Step = { num: string; title: string; desc: string }
 
 export function LandingPage() {
   const { t } = useTranslation()
   const { user, orgName, logout } = useAuth()
   const tryPath = user ? '/my-awbs' : '/demo'
+  const features = t('landing.featureList', { returnObjects: true }) as Feature[]
+  const steps = t('landing.stepList', { returnObjects: true }) as Step[]
 
   return (
     <div className="lp">
@@ -122,7 +87,7 @@ export function LandingPage() {
           <h2 className="lp-section-title">{t('landing.features.title')}</h2>
           <p className="lp-section-sub">{t('landing.features.sub')}</p>
           <div className="lp-features-grid">
-            {FEATURES.map(f => (
+            {features.map(f => (
               <Link key={f.title} to={tryPath} className="lp-feature-card">
                 <div className="lp-feature-icon">{f.icon}</div>
                 <h3>{f.title}</h3>
@@ -139,7 +104,7 @@ export function LandingPage() {
           <div className="lp-section-label">{t('landing.steps.label')}</div>
           <h2 className="lp-section-title">{t('landing.steps.title')}</h2>
           <div className="lp-steps">
-            {STEPS.map(step => (
+            {steps.map(step => (
               <div key={step.num} className="lp-step">
                 <div className="lp-step-num">{step.num}</div>
                 <h3>{step.title}</h3>
@@ -160,29 +125,35 @@ export function LandingPage() {
           <h2 className="lp-section-title">{t('landing.pricing.title')}</h2>
           <p className="lp-section-sub">{t('landing.pricing.sub')}</p>
           <div className="lp-plans">
-            {PLANS.map(plan => (
-              <div key={plan.name} className={`lp-plan ${plan.highlight ? 'lp-plan-highlight' : ''}`}>
-                {plan.highlight && <div className="lp-plan-badge">Most Popular</div>}
-                <div className="lp-plan-name">{plan.name}</div>
-                <div className="lp-plan-price">
-                  {plan.priceDisplay}
-                  {plan.period && <span>/{plan.period}</span>}
+            {PLANS.map(plan => {
+              const features = t(`plans.${plan.id}.features`, { returnObjects: true }) as string[]
+              return (
+                <div key={plan.id} className={`lp-plan ${plan.highlight ? 'lp-plan-highlight' : ''}`}>
+                  {plan.highlight && <div className="lp-plan-badge">{t('pricing.popular')}</div>}
+                  <div className="lp-plan-name">{t(`plans.${plan.id}.name`)}</div>
+                  <div className="lp-plan-price">
+                    {t(`plans.${plan.id}.price`)}
+                    <span>/{t(`plans.${plan.id}.period`)}</span>
+                  </div>
+                  <div className="lp-plan-desc">{t(`plans.${plan.id}.description`)}</div>
+                  <ul className="lp-plan-features">
+                    {features.map(f => (
+                      <li key={f}><span>✓</span> {f}</li>
+                    ))}
+                  </ul>
+                  <Link
+                    to={plan.ctaLink ?? '/pricing'}
+                    className={`lp-plan-cta ${plan.highlight ? 'lp-plan-cta-primary' : 'lp-plan-cta-ghost'}`}
+                  >
+                    {t(`plans.${plan.id}.cta`)}
+                  </Link>
                 </div>
-                <div className="lp-plan-desc">{plan.description}</div>
-                <ul className="lp-plan-features">
-                  {plan.features.map(f => (
-                    <li key={f}><span>✓</span> {f}</li>
-                  ))}
-                </ul>
-                <Link
-                  to={plan.ctaLink ?? '/pricing'}
-                  className={`lp-plan-cta ${plan.highlight ? 'lp-plan-cta-primary' : 'lp-plan-cta-ghost'}`}
-                >
-                  {plan.cta}
-                </Link>
-              </div>
-            ))}
+              )
+            })}
           </div>
+          <p className="lp-section-sub" style={{ marginTop: 24, textAlign: 'center' }}>
+            {t('pricing.enterprise')} <a href={`mailto:${SALES_EMAIL}`}>{t('pricing.contactUs')}</a>
+          </p>
         </div>
       </section>
 
@@ -202,7 +173,7 @@ export function LandingPage() {
         <div className="lp-footer-inner">
           <div className="lp-footer-brand">
             <div className="lp-logo">✈ AIRWAYBILL <span>APP</span></div>
-            <p>Professional Air Waybill generation for modern freight forwarders.</p>
+            <p>{t('landing.footer.tagline')}</p>
           </div>
           <div className="lp-footer-links">
             <div>
@@ -213,8 +184,7 @@ export function LandingPage() {
             </div>
             <div>
               <strong>{t('landing.footer.company')}</strong>
-              <Link to="/">{t('landing.footer.about')}</Link>
-              <a href="mailto:support@airwaybill.app">{t('landing.footer.contact')}</a>
+              <a href={`mailto:${SALES_EMAIL}`}>{t('landing.footer.contact')}</a>
             </div>
             <div>
               <strong>{t('landing.footer.legal')}</strong>
@@ -225,8 +195,8 @@ export function LandingPage() {
           </div>
         </div>
         <div className="lp-footer-bottom">
-          <span>{t('landing.footer.copyright')}</span>
-          <span>Built for IATA Resolution 600a compliance</span>
+          <span>{t('landing.footer.copyright', { year: new Date().getFullYear() })}</span>
+          <span>{t('landing.footer.builtFor')}</span>
         </div>
       </footer>
     </div>

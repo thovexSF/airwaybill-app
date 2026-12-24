@@ -43,10 +43,22 @@ const en = {
     },
     finalCta: {
       title: 'Ready to modernize your air freight documentation?',
-      sub: 'Join freight forwarders worldwide who\'ve switched from desktop software to Airwaybill App.',
+      sub: 'Leave the desktop software behind: create, save and print your documents from the browser.',
       cta: 'Start for free — no credit card →',
     },
-    proof: 'Trusted by freight forwarders all over the world',
+    featureList: [
+      { icon: '📄', title: 'IATA format', desc: 'The AWB prints on the blank IATA sheet (Resolution 600a), with the conditions of contract on the reverse and all 8 copies.' },
+      { icon: '⚡', title: 'Live preview', desc: 'Type straight onto the document and see exactly how it will print.' },
+      { icon: '☁️', title: 'Cloud-based', desc: 'Your documents saved and available from any computer. Nothing to install.' },
+      { icon: '📦', title: 'Every document', desc: 'MAWB, HAWB, DGD, manifest, labels, B/L, IMO, proforma and FWB/FHL messages in one place.' },
+      { icon: '✅', title: 'Check digit', desc: 'Validates the AWB number before the mistake reaches the airline.' },
+      { icon: '📨', title: 'eAWB', desc: 'Build the FWB message from the same AWB to go paperless with airlines.' },
+    ],
+    stepList: [
+      { num: '01', title: 'Fill the form', desc: 'Shipper, consignee, routing and cargo; your company details fill in by themselves.' },
+      { num: '02', title: 'Preview live', desc: 'The document draws as you type, exactly as it prints.' },
+      { num: '03', title: 'Download or print', desc: 'A print-ready PDF for the airline, the agent or customs.' },
+    ],
     mock: {
       air: 'Air',
       maritime: 'Maritime',
@@ -62,7 +74,9 @@ const en = {
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
       refunds: 'Refund Policy',
-      copyright: '© 2025 Thovex Software Factory. All rights reserved.',
+      copyright: '© {{year}} Thovex Software Factory. All rights reserved.',
+      tagline: 'Air and ocean freight documents, from your browser.',
+      builtFor: 'Built on IATA Resolution 600a',
     },
   },
 
@@ -219,6 +233,37 @@ const en = {
     upgrade: 'Upgrade to',
     trial: 'Cancel anytime · Payments processed by',
     opening: 'Opening checkout...',
+    popular: 'Recommended',
+    yourPlan: '✓ YOUR PLAN',
+    currentPlanBtn: '✓ Current plan',
+    processing: 'Processing…',
+    cancelSub: 'Cancel subscription',
+    upgradeTo: 'Switch to {{name}}',
+    confirmCancel: 'Are you sure you want to cancel your subscription? You keep access until the end of the paid period.',
+    cancelled: 'Subscription cancelled. You keep access until the end of the paid period.',
+    changed: 'Plan changed to {{name}}. Your account will update in a few seconds.',
+    renews: 'Renews on {{date}}',
+    cancels: '⚠ Cancels on {{date}}',
+    enterprise: 'Need API access, several companies or high volume?',
+    documents: 'Documents',
+    contactUs: 'Contact us',
+  },
+
+  plans: {
+    free: {
+      name: 'Free', price: '$0', period: 'forever',
+      description: 'Try the app with real documents',
+      features: ['10 documents without watermark', 'Every document type', 'Save and edit your documents', 'After the 10, PDFs carry a DRAFT watermark'],
+      cta: 'Get started free',
+    },
+    pro: {
+      name: 'Pro', price: '$18', period: 'per month',
+      description: 'For active freight forwarders',
+      features: ['Unlimited documents without watermark', 'Every document type', 'Your company logo on documents', 'eAWB messages (FWB/FHL)', 'Email support'],
+      cta: 'Subscribe',
+    },
+    starter: { name: 'Starter' },
+    enterprise: { name: 'Enterprise' },
   },
 
   // Settings

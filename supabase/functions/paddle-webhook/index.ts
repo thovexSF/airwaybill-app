@@ -14,6 +14,9 @@ Deno.serve(async (req) => {
   const encoder = new TextEncoder()
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify'])
   const parts = Object.fromEntries(sig.split(';').map(p => p.split('=')))
+  if (!secret || !parts.ts || !/^[0-9a-f]{64}$/.test(parts.h1 ?? '')) return new Response('Invalid signature', { status: 401 })
+  // Replays older than five minutes are refused.
+  if (Math.abs(Date.now() / 1000 - Number(parts.ts)) > 300) return new Response('Stale signature', { status: 401 })
   const signedPayload = `${parts.ts}:${body}`
   const valid = await crypto.subtle.verify('HMAC', key, hexToBuffer(parts.h1), encoder.encode(signedPayload))
   if (!valid) return new Response('Invalid signature', { status: 401 })
@@ -27,6 +30,13 @@ Deno.serve(async (req) => {
     const sub = event.data
     const orgId = sub.custom_data?.org_id
     if (!orgId) return new Response('ok')
+
+    // An older subscription of the same org (e.g. a second checkout that was later
+    // cancelled) must not overwrite the plan of the one the org currently points at.
+    const { data: org } = await supabase.from('organizations').select('paddle_subscription_id').eq('id', orgId).single()
+    if (org?.paddle_subscription_id && org.paddle_subscription_id !== sub.id && sub.status !== 'active') {
+      return new Response('ok')
+    }
 
     const priceId = sub.items?.[0]?.price?.id ?? ''
     const plan = PLAN_BY_PRICE[priceId] ?? 'free'
