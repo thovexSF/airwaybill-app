@@ -10,6 +10,7 @@ import { LabelPreviewDialog } from '../components/LabelPreviewDialog'
 import { pdfToImages, printLabelImages } from '../lib/labelPrint'
 import { pdf } from '@react-pdf/renderer'
 import { track } from '../lib/analytics'
+import { validateAWBSerial, computeCheckDigit, splitAwbSerial, awbSerial8 } from '../lib/awbCheckDigit'
 
 function zplResultMessage(where: 'browser-print' | 'printer-error' | 'blocked' | 'download', kind: 'print' | 'calibrate') {
   if (where === 'browser-print') return kind === 'print' ? 'Sent to Zebra' : 'Calibrating…'
@@ -135,8 +136,34 @@ export function LabelPage() {
           <Field label="Airline" value={data.airline} onChange={set('airline')} placeholder="LATAM CARGO" />
         </Row>
         <Row>
-          <Field label="AWB Prefix" value={data.awbPrefix} onChange={set('awbPrefix')} placeholder="045" />
-          <Field label="AWB Serial" value={data.awbSerial} onChange={set('awbSerial')} placeholder="11148211" />
+          <Field label="AWB Prefix" value={data.awbPrefix} onChange={(v) => set('awbPrefix')(v.replace(/\D/g, '').slice(0, 3))} placeholder="045" />
+          <div className="field">
+            <label>AWB Serial</label>
+            <input
+              value={data.awbSerial}
+              onChange={(e) => {
+                const { prefix, serial } = splitAwbSerial(e.target.value)
+                if (prefix) set('awbPrefix')(prefix)
+                set('awbSerial')(serial)
+              }}
+              onBlur={() => set('awbSerial')(awbSerial8(data.awbSerial))}
+              placeholder="11148211"
+              style={{ borderColor: data.awbSerial.length === 8 ? (validateAWBSerial(data.awbSerial) ? '#2a7a2a' : '#c00') : undefined }}
+            />
+            {data.awbSerial.length === 7 && (
+              <span style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
+                Check digit: <strong>{computeCheckDigit(data.awbSerial)}</strong>
+              </span>
+            )}
+            {data.awbSerial.length === 8 && !validateAWBSerial(data.awbSerial) && (
+              <span style={{ fontSize: 11, color: '#c00', marginTop: 2 }}>
+                ✗ Check digit inválido (esperado: {computeCheckDigit(data.awbSerial.slice(0, 7))})
+              </span>
+            )}
+            {data.awbSerial.length === 8 && validateAWBSerial(data.awbSerial) && (
+              <span style={{ fontSize: 11, color: '#2a7a2a', marginTop: 2 }}>✓ Válido</span>
+            )}
+          </div>
         </Row>
       </Section>
 
