@@ -21,7 +21,13 @@ export interface AdminOrgRow {
   createdAt: string
   membersCount: number
   docsUsedLifetime: number
+  docsUsedThisMonth: number
+  /** Starter's monthly allowance; null on Free (one per type) and on unlimited plans. */
   docLimit: number | null
+  /** Free: document types whose free document is spent. */
+  freeTypesUsed: number
+  /** PDFs issued with DRAFT because the allowance was spent. */
+  limitHits: number
   totalDocuments: number
   totalDownloadedDocuments: number
   docTypeBreakdown: Record<string, number>

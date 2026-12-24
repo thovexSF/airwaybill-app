@@ -64,10 +64,9 @@ app.get('/v1/health', (_req, res) => {
   res.json({ ok: true, service: 'airwaybill-partner-api' })
 })
 
-// Free plan: free_doc_limit() in migration_free_lifetime_limit.sql — lifetime, not monthly.
-const PLAN_DOC_LIMIT: Record<string, number | null> = {
-  free: 10, starter: null, pro: null, enterprise: null,
-}
+// Starter's monthly allowance: starter_doc_limit() in migration_starter_monthly_limit.sql.
+// Free has no single number: one document of each type (migration_free_one_per_type.sql).
+const STARTER_DOC_LIMIT = 15
 
 function docTypeOf(doc: { data: unknown }): string {
   return (doc.data as any)?.docType || 'awb'
@@ -98,7 +97,7 @@ app.get('/v1/admin/overview', async (req, res) => {
       supabase.from('user_logins').select('user_id, login_count, first_login_at, last_login_at'),
       // free_doc_limit()/org_docs_used() (migration_free_lifetime_limit.sql) enforce a
       // LIFETIME total, not a monthly one — sum every month row, not just the current one.
-      supabase.from('awb_usage').select('organization_id, count'),
+      supabase.from('awb_usage').select('organization_id, month, count'),
       supabase
         .from('awb_documents')
         .select('id, user_id, organization_id, data, status, download_counted_at, created_at')
@@ -135,8 +134,17 @@ app.get('/v1/admin/overview', async (req, res) => {
     const membershipByUser = new Map(members.map((m) => [m.user_id, m]))
     const loginByUser = new Map(logins.map((l) => [l.user_id, l]))
     const usageByOrg = new Map<string, number>()
+    const monthUsageByOrg = new Map<string, number>()
     for (const u of usage) {
       usageByOrg.set(u.organization_id, (usageByOrg.get(u.organization_id) ?? 0) + u.count)
+      if (u.month === month) monthUsageByOrg.set(u.organization_id, (monthUsageByOrg.get(u.organization_id) ?? 0) + u.count)
+    }
+    // PDFs that went out with DRAFT because the plan's allowance was spent.
+    const limitHitsByOrg = new Map<string, number>()
+    for (const ev of events) {
+      if (ev.result === 'limit_reached' && ev.organization_id) {
+        limitHitsByOrg.set(ev.organization_id, (limitHitsByOrg.get(ev.organization_id) ?? 0) + 1)
+      }
     }
     const docById = new Map(docs.map((d) => [d.id, d]))
     const emailByUser = new Map(authUsers.map((u) => [u.id, u.email || '(sin email)']))
@@ -177,7 +185,10 @@ app.get('/v1/admin/overview', async (req, res) => {
           createdAt: org.created_at,
           membersCount: members.filter((m) => m.organization_id === org.id).length,
           docsUsedLifetime: usageByOrg.get(org.id) ?? 0,
-          docLimit: PLAN_DOC_LIMIT[org.plan] ?? null,
+          docsUsedThisMonth: monthUsageByOrg.get(org.id) ?? 0,
+          docLimit: org.plan === 'starter' ? STARTER_DOC_LIMIT : null,
+          freeTypesUsed: Object.keys(docTypeBreakdown).length,
+          limitHits: limitHitsByOrg.get(org.id) ?? 0,
           totalDocuments: orgDocs.length,
           totalDownloadedDocuments: downloaded.length,
           docTypeBreakdown,

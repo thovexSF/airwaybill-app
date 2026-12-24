@@ -67,9 +67,7 @@ export function AdminPage() {
 
   const kpis = useMemo(() => {
     if (!data) return null
-    const nearLimitOrgs = data.organizations.filter(
-      (o) => o.docLimit != null && o.docsUsedLifetime >= o.docLimit,
-    ).length
+    const nearLimitOrgs = data.organizations.filter((o) => o.limitHits > 0).length
     const totalLogins = data.users.reduce((sum, u) => sum + u.loginCount, 0)
     const activeUsers = data.users.filter((u) => u.loginCount > 0).length
     return {
@@ -102,7 +100,7 @@ export function AdminPage() {
         <Kpi label="Usuarios" value={kpis.totalUsers} />
         <Kpi label="Con login registrado" value={kpis.activeUsers} />
         <Kpi label="Organizaciones" value={kpis.totalOrgs} />
-        <Kpi label="En el límite free" value={kpis.nearLimitOrgs} sub="10 docs de por vida, alcanzados" />
+        <Kpi label="Chocaron con el límite" value={kpis.nearLimitOrgs} sub="sacaron PDF con DRAFT por cuota" />
         <Kpi label="Documentos re-impresos" value={kpis.repeatedDocs} sub="mismo doc, 2+ veces" />
       </div>
 
@@ -110,7 +108,7 @@ export function AdminPage() {
       <RegistrySection />
       <EawbChannelsSection />
 
-      <Section title="Organizaciones" subtitle="Uso de PDF de por vida vs. límite del plan (free: 10 documentos, no por mes)">
+      <Section title="Organizaciones" subtitle="Cuota del plan: Free, 1 documento gratis de cada tipo (de por vida); Starter, 15 al mes; Pro, ilimitado">
         <TableScroll>
           <table style={tableStyle}>
             <thead>
@@ -119,7 +117,8 @@ export function AdminPage() {
                 <Th>Plan</Th>
                 <Th>Miembros</Th>
                 <Th align="right">PDFs usados (de por vida)</Th>
-                <Th align="right">Límite</Th>
+                <Th align="right">Cuota</Th>
+                <Th align="right">Con DRAFT por cuota</Th>
                 <Th align="right">Docs totales</Th>
                 <Th align="right">Docs descargados</Th>
                 <Th>Desglose (descargados)</Th>
@@ -128,16 +127,18 @@ export function AdminPage() {
             </thead>
             <tbody>
               {data.organizations.map((o) => {
-                const atRisk = o.docLimit != null && o.docsUsedLifetime >= o.docLimit
+                const atRisk = o.limitHits > 0
+                const quota = o.plan === 'free'
+                  ? `${o.freeTypesUsed} ${o.freeTypesUsed === 1 ? 'tipo usado' : 'tipos usados'}`
+                  : o.docLimit != null ? `${o.docsUsedThisMonth}/${o.docLimit} este mes` : `${o.docsUsedThisMonth} este mes`
                 return (
                   <tr key={o.id}>
                     <Td>{o.name}</Td>
                     <Td><PlanBadge plan={o.plan} /></Td>
                     <Td>{o.membersCount}</Td>
-                    <Td align="right" style={atRisk ? { color: ACCENT, fontWeight: 700 } : undefined}>
-                      {o.docsUsedLifetime}
-                    </Td>
-                    <Td align="right">{o.docLimit ?? '∞'}</Td>
+                    <Td align="right">{o.docsUsedLifetime}</Td>
+                    <Td align="right">{quota}</Td>
+                    <Td align="right" style={atRisk ? { color: ACCENT, fontWeight: 700 } : undefined}>{o.limitHits || '—'}</Td>
                     <Td align="right">{o.totalDocuments}</Td>
                     <Td align="right">{o.totalDownloadedDocuments}</Td>
                     <Td>
