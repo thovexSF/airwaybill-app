@@ -23,7 +23,7 @@ const es = {
       subtitle: 'Documentos AWB profesionales en formato IATA — directamente en tu navegador. Sin instalación.',
       cta: 'Pruébalo gratis — sin registrarte →',
       demo: 'Ver demo',
-      note: 'Sin registro para probar · 10 documentos gratis al crear cuenta',
+      note: 'Sin registro para probar · 1 documento gratis de cada tipo al crear cuenta',
     },
     features: {
       label: 'Funciones',
@@ -114,7 +114,7 @@ const es = {
       },
     },
     signup: {
-      sub: 'Crea tu cuenta gratis: 10 documentos de cualquier tipo sin marca de agua, sin tarjeta de credito.',
+      sub: 'Crea tu cuenta gratis: 1 documento de cada tipo sin marca de agua, sin tarjeta de crédito.',
       google: 'Registrarse con Google',
       github: 'Registrarse con GitHub',
       apple: 'Registrarse con Apple',
@@ -162,7 +162,7 @@ const es = {
     downloading: 'Preparando descarga...',
     downloadError: 'No se pudo descargar el PDF',
     downloadPdf: '⬇ Descargar PDF',
-    limitBanner: 'Usaste los 10 documentos gratis del plan Free. Los nuevos PDF llevan marca de agua DRAFT: suscríbete a un plan pagado para quitarla.',
+    limitBanner: 'Ya usaste el documento gratis de este tipo del plan Free. Los nuevos PDF de este tipo llevan marca de agua DRAFT: suscríbete a un plan pagado para quitarla.',
     upgradeNow: 'Actualizar a Starter →',
     limitBannerStarter: 'Usaste los {{n}} documentos del mes del plan Starter. Hasta el próximo mes los nuevos PDF llevan marca de agua DRAFT: pasa a Pro para documentos ilimitados.',
     upgradeNowPro: 'Pasar a Pro →',
@@ -174,10 +174,11 @@ const es = {
     applyChanges: 'Aplicar',
     pdfDownloads: 'documentos',
     freeDocsShort: 'gratis',
-    freeDocs: 'documentos gratis',
+    freeDocs: 'gratis de este tipo',
+    freePerTypeShort: '1 gratis por tipo',
     monthDocsShort: 'este mes',
     monthDocs: 'documentos este mes',
-    limitReached: 'Plan Free: 10 documentos sin marca de agua (cualquier tipo)',
+    limitReached: 'Plan Free: 1 documento de cada tipo sin marca de agua',
     limitReachedStarter: 'Plan Starter: {{n}} documentos al mes sin marca de agua',
     previewLoading: 'Generando vista previa…',
     updating: 'Actualizando…',
@@ -258,7 +259,7 @@ const es = {
     free: {
       name: 'Free', price: '$0', period: 'para siempre',
       description: 'Prueba la app con documentos reales',
-      features: ['10 documentos sin marca de agua', 'Todos los tipos de documento', 'Guarda y edita tus documentos', 'Después de los 10, el PDF sale con marca DRAFT'],
+      features: ['1 documento de cada tipo sin marca de agua', 'Todos los tipos de documento', 'Guarda y edita tus documentos', 'Después del primero de cada tipo, el PDF sale con marca DRAFT'],
       cta: 'Empezar gratis',
     },
     pro: {
@@ -321,7 +322,7 @@ const es = {
   },
 
   demo: {
-    banner: 'Demo — previsualiza y edita con watermark DRAFT. Regístrate gratis para 10 documentos sin marca de agua.',
+    banner: 'Demo — previsualiza y edita con watermark DRAFT. Regístrate gratis para 1 documento de cada tipo sin marca de agua.',
     signupCta: 'Crear cuenta gratis',
     downloadCta: 'Regístrate para descargar el PDF',
     sub: 'Demo en vivo — sin registrarte',

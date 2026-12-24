@@ -66,7 +66,7 @@ const itemLines = (it: DGDItem) =>
 export function DGDPage() {
   const { user, logout, orgName } = useAuth()
   const { plan } = usePlan()
-  const quota = usePdfDownloadGuard()
+  const quota = usePdfDownloadGuard('dgd')
   const { profile } = useOrgProfile()
   const demo = useDemoMode()
   const { t } = useTranslation()

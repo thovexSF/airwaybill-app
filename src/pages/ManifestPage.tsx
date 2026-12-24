@@ -46,7 +46,7 @@ export function ManifestPage() {
   const { t } = useTranslation()
   const { user, logout, orgName } = useAuth()
   const { plan } = usePlan()
-  const quota = usePdfDownloadGuard()
+  const quota = usePdfDownloadGuard('manifest')
   const demo = useDemoMode()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

@@ -23,7 +23,7 @@ const en = {
       subtitle: 'Professional AWB documents in IATA format — directly in your browser. No software to install.',
       cta: 'Try it free — no signup required →',
       demo: 'Try Demo',
-      note: 'No signup required to try · 10 free documents when you register',
+      note: 'No signup required to try · 1 free document of each type when you register',
     },
     features: {
       label: 'Features',
@@ -114,7 +114,7 @@ const en = {
       },
     },
     signup: {
-      sub: 'Create your free account: 10 documents of any type without watermark, no credit card required.',
+      sub: 'Create your free account: 1 document of each type without watermark, no credit card required.',
       google: 'Sign up with Google',
       github: 'Sign up with GitHub',
       apple: 'Sign up with Apple',
@@ -162,7 +162,7 @@ const en = {
     downloading: 'Preparing download...',
     downloadError: 'Could not download PDF',
     downloadPdf: '⬇ Download PDF',
-    limitBanner: 'You\'ve used the 10 free documents included in Free. New PDFs now carry a DRAFT watermark — subscribe to a paid plan to remove it.',
+    limitBanner: 'You\'ve used the free document of this type included in Free. New PDFs of this type carry a DRAFT watermark — subscribe to a paid plan to remove it.',
     upgradeNow: 'Upgrade to Starter →',
     limitBannerStarter: 'You\'ve used this month\'s {{n}} Starter documents. Until next month new PDFs carry a DRAFT watermark — switch to Pro for unlimited documents.',
     upgradeNowPro: 'Switch to Pro →',
@@ -174,10 +174,11 @@ const en = {
     applyChanges: 'Apply',
     pdfDownloads: 'documents',
     freeDocsShort: 'free',
-    freeDocs: 'free documents',
+    freeDocs: 'free of this type',
+    freePerTypeShort: '1 free per type',
     monthDocsShort: 'this month',
     monthDocs: 'documents this month',
-    limitReached: 'Free plan: 10 documents without watermark (any type)',
+    limitReached: 'Free plan: 1 document of each type without watermark',
     limitReachedStarter: 'Starter plan: {{n}} documents a month without watermark',
     previewLoading: 'Generating preview…',
     updating: 'Updating…',
@@ -258,7 +259,7 @@ const en = {
     free: {
       name: 'Free', price: '$0', period: 'forever',
       description: 'Try the app with real documents',
-      features: ['10 documents without watermark', 'Every document type', 'Save and edit your documents', 'After the 10, PDFs carry a DRAFT watermark'],
+      features: ['1 document of each type without watermark', 'Every document type', 'Save and edit your documents', 'After the first of each type, PDFs carry a DRAFT watermark'],
       cta: 'Get started free',
     },
     pro: {
@@ -321,7 +322,7 @@ const en = {
   },
 
   demo: {
-    banner: 'Demo — preview and edit with DRAFT watermark. Sign up free for 10 documents without watermark.',
+    banner: 'Demo — preview and edit with DRAFT watermark. Sign up free for 1 document of each type without watermark.',
     signupCta: 'Create free account',
     downloadCta: 'Sign up to download PDF',
     sub: 'Live demo — no signup required',

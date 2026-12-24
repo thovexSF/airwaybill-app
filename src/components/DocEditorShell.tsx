@@ -59,7 +59,7 @@ export function DocEditorShell<T>({
   const demo = useDemoMode()
   const { t } = useTranslation()
   const { user, logout, orgName } = useAuth()
-  const { plan, docsUsedThisMonth, docLimit } = usePlan()
+  const { plan, docsUsedFor, docLimit } = usePlan()
   const [downloading, setDownloading] = useState(false)
   const [downloadMsg, setDownloadMsg] = useState<string | null>(null)
 
@@ -218,7 +218,7 @@ export function DocEditorShell<T>({
       <div className="editor-bar" style={{ background: '#122845', borderBottom: '1px solid rgba(255,255,255,0.1)', padding: '0 20px', height: 38, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
         {!demo && docLimit !== null && (
           <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
-            {docsUsedThisMonth}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocs' : 'editor.freeDocs')}
+            {docsUsedFor((data as { docType?: string }).docType ?? 'awb')}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocs' : 'editor.freeDocs')}
           </span>
         )}
         {generating && <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>{t('docShell.generating')}</span>}

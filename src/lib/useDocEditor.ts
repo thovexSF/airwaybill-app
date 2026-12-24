@@ -11,7 +11,7 @@ export type { DownloadAuthorization }
  * document id in the URL after the first save.
  */
 export function useDocEditor<T extends SuiteDocumentData>(
-  _docType: SuiteDocType,
+  docType: SuiteDocType,
   defaultData: T,
   route: string,
 ) {
@@ -19,7 +19,7 @@ export function useDocEditor<T extends SuiteDocumentData>(
   const navigate = useNavigate()
   const docId = searchParams.get('id')
 
-  const guard = usePdfDownloadGuard()
+  const guard = usePdfDownloadGuard(docType)
 
   const [data, setData] = useState<T>(defaultData)
   const [currentId, setCurrentId] = useState<string | null>(docId)

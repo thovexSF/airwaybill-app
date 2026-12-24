@@ -8,21 +8,25 @@ export type Plan = 'free' | 'starter' | 'pro' | 'enterprise'
 export interface PlanInfo {
   plan: Plan
   orgId: string | null
-  /** Documents charged against the plan's allowance: lifetime on Free, the current month on Starter. */
+  /** Starter: documents charged this month. Free: number of document types already used. */
   docsUsedThisMonth: number
-  docLimit: number | null  // null = unlimited
-  canDownloadDocument: boolean
+  /** Per document type on Free (1), per month on Starter; null = unlimited. */
+  docLimit: number | null
+  /** Units of docLimit already spent by a document of this type (its docType). */
+  docsUsedFor: (kind: string) => number
+  canDownloadKind: (kind: string) => boolean
   loading: boolean
   refreshUsage: () => Promise<void>
 }
 
-// Keep in step with free_doc_limit() in supabase/migration_free_lifetime_limit.sql.
-export const FREE_DOC_LIMIT = 10
+// One document of each type, lifetime. Keep in step with plan_limit_reached() in
+// supabase/migration_free_one_per_type.sql.
+export const FREE_DOCS_PER_TYPE = 1
 // Per calendar month. Keep in step with starter_doc_limit() in supabase/migration_starter_monthly_limit.sql.
 export const STARTER_DOC_LIMIT = 15
 
 const LIMITS: Record<Plan, number | null> = {
-  free:       FREE_DOC_LIMIT,
+  free:       FREE_DOCS_PER_TYPE,
   starter:    STARTER_DOC_LIMIT,
   pro:        null,
   enterprise: null,
@@ -42,9 +46,20 @@ export function usePlan(): PlanInfo {
   const [plan, setPlan]   = useState<Plan>(hosted ? 'enterprise' : 'free')
   const [orgId, setOrgId] = useState<string | null>(hosted ? 'partner' : null)
   const [used, setUsed]   = useState(0)
+  const [usedKinds, setUsedKinds] = useState<string[]>([])
   const [loading, setLoading] = useState(!hosted)
 
   async function loadUsage(id: string, p: Plan) {
+    if (p === 'free') {
+      const { data: docs } = await supabase
+        .from('awb_documents')
+        .select('kind:data->>docType')
+        .eq('organization_id', id)
+        .not('download_counted_at', 'is', null)
+      // AWBs saved before docType existed carry none, as doc_kind() assumes in SQL.
+      setUsedKinds([...new Set((docs ?? []).map((d: any) => d.kind ?? 'awb'))])
+      return
+    }
     let query = supabase
       .from('awb_usage')
       .select('count')
@@ -84,7 +99,8 @@ export function usePlan(): PlanInfo {
   }, [user?.id])
 
   const limit = LIMITS[plan]
-  const canDownloadDocument = limit === null || used < limit
+  const docsUsedFor = (kind: string) => plan === 'free' ? (usedKinds.includes(kind) ? 1 : 0) : used
+  const canDownloadKind = (kind: string) => limit === null || docsUsedFor(kind) < limit
   const refreshUsage = async () => {
     if (orgId) await loadUsage(orgId, plan)
   }
@@ -92,10 +108,10 @@ export function usePlan(): PlanInfo {
   return {
     plan,
     orgId,
-    // Cuentas anteriores al límite de por vida pueden tener más usos registrados que el límite: nunca mostramos 4/3.
-    docsUsedThisMonth: limit === null ? used : Math.min(used, limit),
+    docsUsedThisMonth: plan === 'free' ? usedKinds.length : limit === null ? used : Math.min(used, limit),
     docLimit: limit,
-    canDownloadDocument,
+    docsUsedFor,
+    canDownloadKind,
     loading,
     refreshUsage,
   }

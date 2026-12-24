@@ -59,7 +59,7 @@ export function NeppexPage() {
   const { t } = useTranslation()
   const { user, logout, orgName } = useAuth()
   const { plan } = usePlan()
-  const quota = usePdfDownloadGuard()
+  const quota = usePdfDownloadGuard('neppex')
   const demo = useDemoMode()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

@@ -403,11 +403,12 @@ export function MyAWBsPage() {
         {isAdminUiUser(user?.email) && <Link to="/admin" className="hub-bar-admin">Admin</Link>}
         <div className="hub-bar-right">
           <div className="hub-bar-group">
-            {docLimit !== null && (
+            {plan === 'starter' && docLimit !== null && (
               <span className={`hub-bar-usage${docsUsedThisMonth >= docLimit ? ' full' : ''}`}>
-                {docsUsedThisMonth}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocsShort' : 'editor.freeDocsShort')}
+                {docsUsedThisMonth}/{docLimit} {t('editor.monthDocsShort')}
               </span>
             )}
+            {plan === 'free' && <span className="hub-bar-usage">{t('editor.freePerTypeShort')}</span>}
             {plan !== 'free' && <span className="hub-bar-plan">{plan}</span>}
             {(plan === 'free' || plan === 'starter') && (
               <Link to="/pricing" className="hub-bar-upgrade">

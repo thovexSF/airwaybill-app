@@ -54,12 +54,13 @@ export async function recordPdfDownload(
  * Used by every document editor so the free-plan allowance is shared across
  * the whole suite rather than counted per document type.
  */
-export function usePdfDownloadGuard() {
+/** `kind` is the editor's docType: on Free the allowance is one document per type. */
+export function usePdfDownloadGuard(kind: string) {
   const { t } = useTranslation()
-  const { plan, orgId, canDownloadDocument, docsUsedThisMonth, docLimit, refreshUsage } = usePlan()
+  const { plan, orgId, canDownloadKind, docsUsedThisMonth, docLimit, refreshUsage } = usePlan()
   const [countedAt, setCountedAt] = useState<string | null>(null)
 
-  const atLimit = !canDownloadDocument && !countedAt
+  const atLimit = !canDownloadKind(kind) && !countedAt
   const limitMessage = t(plan === 'starter' ? 'editor.limitReachedStarter' : 'editor.limitReached', { n: docLimit })
 
   async function authorize(documentId: string | null): Promise<DownloadAuthorization> {

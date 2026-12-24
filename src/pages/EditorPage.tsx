@@ -53,7 +53,7 @@ export function EditorPage() {
   const { t } = useTranslation()
   const posthog = usePostHog()
   const { user, logout, orgName } = useAuth()
-  const { plan, orgId, canDownloadDocument, docsUsedThisMonth, docLimit, loading: planLoading, refreshUsage } = usePlan()
+  const { plan, orgId, canDownloadKind, docsUsedFor, docLimit, loading: planLoading, refreshUsage } = usePlan()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const docId = searchParams.get('id')
@@ -72,8 +72,10 @@ export function EditorPage() {
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
   const [downloadCountedAt, setDownloadCountedAt] = useState<string | null>(null)
-  // Free plan, allowance spent: documents still download, but always with the DRAFT watermark.
-  const atLimit = !canDownloadDocument && !downloadCountedAt
+  // Allowance spent (Free: this type's free document; Starter: the month's): documents still
+  // download, but always with the DRAFT watermark.
+  const docKind = data.docType ?? 'awb'
+  const atLimit = !canDownloadKind(docKind) && !downloadCountedAt
   const renderData = atLimit ? { ...data, isDraft: true } : data
   const [formWidth, setFormWidth] = useState(initialFormWidth)
   const [pdfScale] = useState<'sm' | 'md' | 'lg'>('lg')
@@ -369,7 +371,7 @@ export function EditorPage() {
           <span style={{ color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>
             {orgName ?? user?.email}
             {docLimit !== null && (
-              <span style={{ marginLeft: 6, opacity: 0.7 }}>· {docsUsedThisMonth}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocs' : 'editor.freeDocs')}</span>
+              <span style={{ marginLeft: 6, opacity: 0.7 }}>· {docsUsedFor(docKind)}/{docLimit} {t(plan === 'starter' ? 'editor.monthDocs' : 'editor.freeDocs')}</span>
             )}
           </span>
           {/* Plan badge — simple label for paid users */}
